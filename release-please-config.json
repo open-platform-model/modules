@@ -53,6 +53,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "metric_server": {
+      "release-type": "simple",
+      "component": "modules/metric_server",
+      "package-name": "metric_server",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "ntfy": {
       "release-type": "simple",
       "component": "modules/ntfy",
