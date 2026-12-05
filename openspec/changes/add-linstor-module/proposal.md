@@ -81,6 +81,9 @@ names; it is not a `k8s-*` passthrough.
   `volumeBindingMode` and `provisioner` are immutable. See `linstor/DEPLOYMENT_NOTES.md`.
 - The full CRD schemas turn on API-server validation that the trimmed v0 CRDs did not have; an
   existing object that does not fit is rejected on its next write.
+- Deleting or pruning an instance leaves the four CRDs in place and deletes the StorageClasses;
+  `kubectl delete -f` on the render would delete the CRDs. See "Deleting an instance" in
+  `linstor/DEPLOYMENT_NOTES.md`.
 - The operator's fail-closed StorageClass webhook rejects every StorageClass create and update in
   the cluster while the operator is down, so the install order is operator, then this module.
 - An operator moving from the v0 module rewrites its values: the keys of `storageClasses` become

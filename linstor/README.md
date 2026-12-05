@@ -33,7 +33,10 @@ version-pinned image list that are coupled to each operator release, so they sta
 manifest.
 
 Apply order: the operator runtime, then this module, then the `LinstorCluster` and satellite
-configuration objects. See `DEPLOYMENT_NOTES.md` for why the order matters.
+configuration objects. On a fresh cluster the operator starts only after the CRDs exist, so the
+StorageClasses of the first apply fail with "connection refused"; apply again once the operator
+is Ready. See `DEPLOYMENT_NOTES.md`, which also covers what deleting an instance leaves behind
+(the CRDs stay, the StorageClasses go).
 
 ## Configuration
 

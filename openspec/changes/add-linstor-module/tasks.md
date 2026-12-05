@@ -13,3 +13,5 @@
 ## 2. Durable decisions
 
 - [x] 2.1 Land the exact-name, scope and cutover decisions in `linstor/DEPLOYMENT_NOTES.md`
+- [x] 2.2 Land the `#Objects` and vendored-CRD patterns in `DESIGN_PATTERNS.md` (sections 14, 15)
+- [x] 2.3 `task check` green; `opm module publish ./linstor --dry-run` green

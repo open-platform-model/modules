@@ -21,6 +21,8 @@ Patterns are extracted from `modules/jellyfin/` and `modules/wolf/`. Every code 
 11. [debugValues Block](#11-debugvalues-block)
 12. [Component Trait Composition](#12-component-trait-composition)
 13. [Module Identity](#13-module-identity)
+14. [Objects Rendered as Written](#14-objects-rendered-as-written)
+15. [Vendored CRDs](#15-vendored-crds)
 
 ---
 
@@ -685,6 +687,68 @@ metadata: {
 
 ---
 
+## 14. Objects Rendered as Written
+
+When no catalog member exists for a kind (a StorageClass, an APIService), a component embeds
+`resources/v1alpha1.#Objects` and lists the objects under `spec.objects`. Each object renders as
+written. Used by `metric_server` (APIService, ClusterRoles) and `linstor` (StorageClass).
+
+```cue
+// linstor/components.cue
+import exp "opmodel.dev/catalogs/opm/resources/v1alpha1"
+
+storageclasses: {
+	exp.#Objects
+
+	spec: objects: {
+		for _scName, _sc in #config.storageClasses {
+			(_scName): {
+				apiVersion:    "storage.k8s.io/v1"
+				kind:          "StorageClass"
+				provisioner:   "linstor.csi.linbit.com"
+				reclaimPolicy: _sc.reclaimPolicy
+				// ...
+			}
+		}
+	}
+}
+```
+
+- The map key is the object's `metadata.name`. Nothing derives a name from the instance name, so
+  use it where the name is an external contract: a claim's `storageClassName` is immutable, and an
+  APIService is named after the API it serves.
+- Cluster scope comes from the catalog's table of kinds. Do not set `metadata.namespace` on a
+  cluster-scoped kind; the render refuses it. A kind outside the table needs `#scope`.
+- It is not a `k8s-*` passthrough: it is the catalog member for exact-named objects. Use a
+  catalog abstraction first (Principle III); reach for `#Objects` only when none exists.
+- Instance delete and prune delete these objects. Say so in `DEPLOYMENT_NOTES.md` when a
+  consumer depends on them (a default StorageClass, an APIService).
+
+---
+
+## 15. Vendored CRDs
+
+A module that installs CustomResourceDefinitions it does not own (`k8up`, `cert_manager`,
+`metallb`, `istio_ambient`, `linstor`) vendors them from the upstream release manifest.
+
+- Keep the upstream YAML under `crds/`, one file per CRD, named as upstream names it.
+- Convert each with `cue import -p <package> -l '#<group>_<plural>:' crds/<file>.yaml` into
+  `crds_data.cue` (`istio_ambient` labels its data differently). The header of `crds_data.cue` names the upstream release and the command. Do
+  not edit the file by hand; re-vendor on an upstream version bump.
+- Map them in a component that embeds `res.#CRDs`, with the CRD name as the key of
+  `spec.crds`. Copy the full `openAPIV3Schema`. A schema collapsed to
+  `x-kubernetes-preserve-unknown-fields` leaves the API server validating nothing.
+- Pin the CRD version to the version of the operator runtime that is installed beside them, and
+  re-vendor them in the same step as an operator bump.
+- OPM never deletes a CRD on instance delete or prune: the CRDs stay and are listed as left
+  behind. Deleting a CRD deletes every object of its kind, so `DEPLOYMENT_NOTES.md` says to
+  delete CRDs by hand only after the objects are gone, and never to run `kubectl delete -f` on
+  the render.
+- Stricter schemas than the ones live can reject existing objects on their next write. State
+  what to check on the cluster before the first apply.
+
+---
+
 ## Quick Reference
 
 | Pattern | Where | Key construct |
@@ -707,3 +771,5 @@ metadata: {
 | Stateful label | `components.cue` | `metadata: labels: "core.opmodel.dev/workload-type": "stateful"` |
 | Exact name | `components.cue` | `metadata: resourceName: "x"` + guard on `#names.resourceName`; never `tr.#ResourceName` |
 | Module identity | `identity/identity.cue` | `Version: "x.y.z"` literal, no local `#VersionType`; `module.cue` mirrors `id.ModulePath` / `id.Version` |
+| Objects as written | `components.cue` | `exp.#Objects` + `spec: objects: (name): {apiVersion, kind, ...}`; key = `metadata.name` |
+| Vendored CRDs | `crds/`, `crds_data.cue`, `components.cue` | `cue import -l '#<group>_<plural>:'`; `res.#CRDs` with the full schema; CRDs survive instance delete |

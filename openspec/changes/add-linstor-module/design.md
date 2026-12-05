@@ -46,5 +46,7 @@ upstream specs exactly.
 
 ## Durable decisions
 
-- The exact-name rule, the scope boundary and the cutover hazards land in
-  `linstor/DEPLOYMENT_NOTES.md`, written in section 1.
+- The exact-name rule, the scope boundary, the cutover hazards and what deleting an instance
+  leaves behind land in `linstor/DEPLOYMENT_NOTES.md`, written in sections 1 and 2.
+- The `#Objects` shape (used by `metric_server/` and `linstor/`) and the vendored-CRD shape (used
+  by five modules) land in `DESIGN_PATTERNS.md` as sections 14 and 15, task 2.2.

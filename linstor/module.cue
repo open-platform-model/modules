@@ -94,6 +94,8 @@ metadata: {
 // debugValues exercises the full #config surface for local `cue vet` / `cue eval`:
 // a two-tier layout, a default class on a plain pool and a non-default class on
 // a second pool, so both the default-class annotation and the map are covered.
+// example-fast deliberately sets non-default enum values (xfs, Delete, Immediate,
+// allowVolumeExpansion false) to exercise every branch.
 debugValues: {
 	storageClasses: {
 		"example-bulk": {
