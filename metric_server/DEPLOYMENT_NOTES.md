@@ -30,3 +30,20 @@ ConfigMap in `kube-system`. The auth-reader RoleBinding carries `metadata.namesp
 Upstream's manifest sets `insecureSkipTLSVerify: true` on the APIService because metrics-server
 generates a self-signed serving certificate. The module keeps it. Serving a CA-signed certificate
 needs a `caBundle` and a certificate source, which `#config` does not model.
+
+## Replacing a legacy-line install
+
+Remove a v0-line install of metrics-server before the first apply of this module. Its
+ClusterRoleBinding `metrics-server:system:auth-delegator` and RoleBinding
+`metrics-server-auth-reader` carry the same names this module renders, but their `roleRef`
+points at copied roles, and Kubernetes refuses a `roleRef` change on an existing binding. The
+ServiceAccount `metrics-server` and the ClusterRole and binding `system:metrics-server` are also
+shared, so the old release would keep fighting this one over them. Delete the old release (and
+the copied `metrics-server:system:auth-delegator` ClusterRole and `metrics-server-auth-reader`
+Role it leaves behind), then apply.
+
+## Probes are TCP until the catalog gains an HTTPS scheme
+
+Upstream probes `/readyz` and `/livez` over HTTPS. The catalog `#ProbeSchema` has no `scheme`
+field, so the module sets TCP checks on the secure port (10250): readiness with a 20s initial
+delay, and liveness. When the schema gains `scheme`, switch to the upstream HTTPS endpoints.

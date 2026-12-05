@@ -67,9 +67,14 @@ metadata: {
 	// Upstream default is 15s; raise it to reduce load on large clusters.
 	metricResolution: string & =~"^[0-9]+(ms|s|m)$" | *"15s"
 
-	// Resource requests and limits for the container. Upstream requests
-	// cpu 100m and memory 200Mi and sets no limits; omit to apply none.
-	resources?: res.#ResourceRequirementsSchema
+	// Resource requests and limits for the container. Requests default to the
+	// upstream manifest (cpu 100m, memory 200Mi); upstream sets no limits.
+	resources: res.#ResourceRequirementsSchema & {
+		requests: {
+			cpu:    number | string | *"100m"
+			memory: number | string | *"200Mi"
+		}
+	}
 }
 
 // debugValues exercises the full #config surface for local `cue vet` / `cue eval`.

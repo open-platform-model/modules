@@ -9,13 +9,13 @@ module follows the shape of `metallb/` and `istio_ambient/`: a stateless workloa
 ## Goals / Non-Goals
 
 **Goals:**
-- A module whose defaults render the upstream v0.8.1 manifest.
+- A module whose defaults render the upstream v0.8.1 manifest, including its resource requests.
 - Every option the v0 module's operators set stays configurable: image, replicas,
   `kubeletInsecureTLS`, `metricResolution`, resources.
 
 **Non-Goals:**
-- Probes, a PodDisruptionBudget, anti-affinity, a CA-signed serving certificate. None has a
-  consumer yet (Principle V) and probes are blocked by the catalog.
+- HTTPS probes (blocked by the catalog), a PodDisruptionBudget, anti-affinity, a CA-signed
+  serving certificate. None has a consumer yet (Principle V).
 
 ## Decisions
 
@@ -40,7 +40,7 @@ unread `ha` field.
 ## Risks / Trade-offs
 
 - The Deployment name differs from v0 -> documented in Impact; replace rather than patch.
-- No probes -> a pod that serves nothing is Ready; the APIService reports it as unavailable.
+- TCP probes only -> a pod that accepts connections but cannot serve the API is Ready; the APIService reports it as unavailable.
 
 ## Durable decisions
 

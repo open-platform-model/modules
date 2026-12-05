@@ -6,6 +6,7 @@
 - [x] 1.4 Register the module in `release-please-config.json` and `.release-please-manifest.json`
 - [x] 1.5 Render the module with `debugValues` and with default values, compare with the v0 render
 - [x] 1.6 `task check` green
+- [x] 1.7 `opm module publish ./metric_server --dry-run` green
 
 ## 2. Durable decisions
 

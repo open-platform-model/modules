@@ -12,12 +12,18 @@ and HorizontalPodAutoscaler.
 
 | Component | Kinds | Description |
 |---|---|---|
-| `server` | Deployment, Service, ServiceAccount | One container on 10250, Service on 443. Non-root uid 1000, read-only root filesystem, no capabilities, `/tmp` as an emptyDir for the self-signed serving certificate. Linux nodes only, `system-cluster-critical`. |
+| `server` | Deployment, Service, ServiceAccount | One container on 10250 with TCP probes, Service on 443. Non-root uid 1000, read-only root filesystem, no capabilities, `/tmp` as an emptyDir for the self-signed serving certificate. Linux nodes only, `system-cluster-critical`. |
 | `rbac` | ClusterRole, ClusterRoleBinding | `system:metrics-server`: read nodes and pods, read the kubelet `nodes/metrics` and `nodes/stats` endpoints. |
 | `registration` | APIService, ClusterRole, ClusterRoleBinding, RoleBinding | The `v1beta1.metrics.k8s.io` APIService, the `system:aggregated-metrics-reader` ClusterRole (aggregated into admin, edit and view), and bindings to the built-in `system:auth-delegator` ClusterRole and `extension-apiserver-authentication-reader` Role. |
 
 Every object carries its upstream name; none embeds the instance name. A cluster has one metrics
 API, so deploy one instance per cluster.
+
+## Replacing a legacy-line install
+
+Remove a v0-line install of metrics-server before the first apply: its auth-delegator and
+auth-reader bindings share names with this module's but reference copied roles, and Kubernetes
+refuses a `roleRef` change. See `DEPLOYMENT_NOTES.md`.
 
 ## Namespace
 
@@ -36,7 +42,7 @@ See `#config` in `module.cue`. Defaults equal the upstream manifest.
 | `replicas` | `1` | Replica count. Use 2 or more for a highly available metrics API. |
 | `kubeletInsecureTLS` | `false` | Adds `--kubelet-insecure-tls`. See below. |
 | `metricResolution` | `15s` | `--metric-resolution`, how often each kubelet is scraped. |
-| `resources` | none | Requests and limits. Upstream requests cpu 100m and memory 200Mi and sets no limits. |
+| `resources` | requests cpu `100m`, memory `200Mi` | Requests and limits. Upstream sets the same requests and no limits. |
 
 ### kubeletInsecureTLS
 
@@ -58,8 +64,8 @@ values: {
 
 ## Not rendered
 
-- Liveness and readiness probes. Upstream probes `/livez` and `/readyz` over HTTPS, and the
-  catalog probe schema has no `scheme` field, so they cannot be expressed. A TCP probe would be
-  weaker than upstream's, so none is set.
+- HTTPS `/readyz` and `/livez` probes. Upstream uses them, and the catalog probe schema has no
+  `scheme` field, so the module sets TCP liveness and readiness probes on port 10250 instead. A
+  follow-up switches to the HTTPS endpoints once `#ProbeSchema` gains `scheme`.
 - A PodDisruptionBudget and pod anti-affinity. Set `replicas` for availability; add them when a
   deployment needs them.

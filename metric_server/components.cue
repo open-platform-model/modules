@@ -62,14 +62,6 @@ _args: list.Concat([
 		tr.#WorkloadIdentity
 		tr.#PodScheduling
 
-		// Conditional struct-valued spec field, HOISTED to component level
-		// rather than guarded inside the spec block — the in-spec form trips
-		// the CUE v0.17 closedness regression on the v2 catalog's closed
-		// blueprint spec. Do not inline this.
-		if #config.resources != _|_ {
-			spec: statelessWorkload: container: resources: #config.resources
-		}
-
 		// Exact name: the APIService names this Service, and the
 		// Deployment, Service and ServiceAccount share it as upstream does.
 		metadata: resourceName: "metrics-server"
@@ -94,6 +86,8 @@ _args: list.Concat([
 
 					args: _args
 
+					resources: #config.resources
+
 					ports: https: {
 						name:       "https"
 						targetPort: 10250
@@ -105,6 +99,21 @@ _args: list.Concat([
 						mountPath: "/tmp"
 					}
 
+					// Secure port accepts connections. Upstream probes /readyz and
+					// /livez over HTTPS; the catalog probe schema has no scheme
+					// field yet, so these are TCP checks on the same port.
+					readinessProbe: {
+						tcpSocket: port: 10250
+						initialDelaySeconds: 20
+						periodSeconds:       10
+						failureThreshold:    3
+					}
+					livenessProbe: {
+						tcpSocket: port: 10250
+						periodSeconds:    10
+						failureThreshold: 3
+					}
+
 					// Matches the upstream container security context.
 					securityContext: {
 						allowPrivilegeEscalation: false
@@ -112,6 +121,7 @@ _args: list.Concat([
 						runAsNonRoot:             true
 						runAsUser:                1000
 						capabilities: drop: ["ALL"]
+						seccompProfile: type: "RuntimeDefault"
 					}
 				}
 			}
