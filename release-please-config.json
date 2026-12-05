@@ -77,6 +77,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "seafile": {
+      "release-type": "simple",
+      "component": "modules/seafile",
+      "package-name": "seafile",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "web_app": {
       "release-type": "simple",
       "component": "modules/web_app",
