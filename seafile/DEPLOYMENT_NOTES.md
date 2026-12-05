@@ -98,6 +98,7 @@ move from `secretKeyRef` entries to `envFrom`.
   the volume but not the claim binding.
 - **Image tag.** `11.0-latest` moves. A pod restarted on a node without the cached image can pull
   a newer build than the one that is running. Pin the running image's digest before the first
-  apply.
+  apply, so the adopted template already matches the running image. With `OnDelete` either order
+  rolls nothing until a pod is deleted, but one instruction is easier to follow.
 - **Fixed fields.** `port`, `dbPort`, `cachePort` and the storage `type` and `mountPath` are no
   longer values; see the README.
