@@ -6,6 +6,7 @@
   "k8up": "4.0.2",
   "linstor": "1.0.0",
   "metallb": "3.0.2",
+  "metric_server": "1.0.0",
   "ntfy": "3.0.2",
   "web_app": "1.0.5"
 }
