@@ -8,5 +8,6 @@
   "metallb": "3.0.2",
   "metric_server": "1.0.0",
   "ntfy": "3.0.2",
+  "seafile": "1.0.0",
   "web_app": "1.0.5"
 }
