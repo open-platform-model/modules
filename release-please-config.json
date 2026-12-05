@@ -45,6 +45,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "linstor": {
+      "release-type": "simple",
+      "component": "modules/linstor",
+      "package-name": "linstor",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "metallb": {
       "release-type": "simple",
       "component": "modules/metallb",
