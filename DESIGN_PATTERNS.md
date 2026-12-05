@@ -731,10 +731,11 @@ storageclasses: {
 A module that installs CustomResourceDefinitions it does not own (`k8up`, `cert_manager`,
 `metallb`, `istio_ambient`, `linstor`) vendors them from the upstream release manifest.
 
-- Keep the upstream YAML under `crds/`, one file per CRD, named as upstream names it.
-- Convert each with `cue import -p <package> -l '#<group>_<plural>:' crds/<file>.yaml` into
-  `crds_data.cue` (`istio_ambient` labels its data differently). The header of `crds_data.cue` names the upstream release and the command. Do
-  not edit the file by hand; re-vendor on an upstream version bump.
+- Keep the upstream YAML under `crds/`, as upstream ships it: one file per CRD, or the bundled
+  manifest where upstream bundles them (`istio_ambient`).
+- Convert it with `cue import` into `crds_data.cue`. The header of `crds_data.cue` names the
+  upstream release and the command. Do not edit the file by hand; re-vendor on an upstream
+  version bump.
 - Map them in a component that embeds `res.#CRDs`, with the CRD name as the key of
   `spec.crds`. Copy the full `openAPIV3Schema`. A schema collapsed to
   `x-kubernetes-preserve-unknown-fields` leaves the API server validating nothing.
