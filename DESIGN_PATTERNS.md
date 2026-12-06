@@ -87,8 +87,9 @@ For modules with sidecars, each container that can have independent resource lim
 ### Sensitive fields (interim rule, pending enhancement 0013)
 
 Until `core` publishes 0013's `#Secret`, a sensitive `#config` field — API key, password,
-JWT secret — is typed `string`, not wrapped in any catalog secret schema. No module
-references a pre-existing cluster Secret, and no module names a component `opm-secrets`.
+JWT secret — is typed `string`, not wrapped in any catalog secret schema. No module names
+a component `opm-secrets`. A module may instead reference a Secret that already exists and take
+no value at all: see "Secrets by reference" below.
 
 ```cue
 // module.cue
@@ -110,6 +111,39 @@ The value lands in the rendered manifest in clear. Accepted until enhancement 00
 lands a published `#Secret`; each module's `README.md` states it. Every changed field
 and env site carries the `// 0013:` marker so reintroduction of the real `#Secret` is a
 grep.
+
+### Secrets by reference
+
+A module that takes no secret value references a Secret that exists before the apply. Use this
+when the operator creates secrets outside OPM, because the instance values are stored in a
+cluster object and a value there is stored with them. `seafile` is the first module on this
+pattern.
+
+- `#config` has no secret field. It has an optional `secretNames?: {<slot>?: string}`, one slot
+  per Secret, with no default in `#config` and a DNS-1123 constraint on each name.
+- The component computes the default name from the instance name and lets the slot override it.
+  The conditional is hoisted, as in section 6.
+- The container reads the Secret with `envFrom: [{secretRef: name: _envSecretName}]`. The module
+  renders no `Secret` and does not use `res.#Secrets`.
+- The README and `DEPLOYMENT_NOTES.md` list each Secret: slot, default name, keys, and the
+  container that reads it. A missing Secret stops the pod; a missing key does not, because
+  `envFrom` takes the keys that exist.
+- `debugValues` holds Secret names only.
+
+```cue
+// module.cue
+secretNames?: {
+    seafileEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+}
+
+// components.cue
+_envSecretName: string | *"\(#ctx.instance.name)-seafile-env"
+if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
+    _envSecretName: #config.secretNames.seafileEnv
+}
+```
+
+Removing a secret field and the Secret it fed is a breaking change (`feat!`).
 
 ---
 

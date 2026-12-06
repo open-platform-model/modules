@@ -85,18 +85,30 @@ metadata: {
 	// On an existing database the value is inert.
 	adminEmail!: string & !=""
 
-	// Password of the initial admin account. Used on first boot only; changing
-	// it later does not change the account's password. A plain string until the
-	// catalog has a secret type for container env: keep the value out of git
-	// (an encrypted values file, or injection at build time).
-	adminPassword!: string & !=""
-
-	// MariaDB root password, shared by MariaDB (MARIADB_ROOT_PASSWORD) and the
-	// Seafile server (DB_ROOT_PASSWD). MariaDB reads it only when it creates
-	// the data directory, so changing it later does not re-key the existing
-	// root account: change the password in MariaDB first (see
-	// DEPLOYMENT_NOTES.md). Plain string, same handling as adminPassword.
-	dbRootPassword!: string & !=""
+	// Secrets are referenced, never carried. The module renders no Secret and
+	// holds no password: the Seafile container reads its two passwords from
+	// Secrets that exist before the instance is applied, created by a tool of
+	// the operator's choice (SOPS, a secret operator, kubectl). `#config` and
+	// the instance values are stored in cluster objects, so a secret value in
+	// either would be stored there too.
+	//
+	//   seafileEnv: default <instance>-seafile-env. Keys DB_ROOT_PASSWD
+	//               (MariaDB root password, as the Seafile server needs it) and
+	//               SEAFILE_ADMIN_PASSWORD (initial admin, first boot only).
+	//               Read by the seafile container (envFrom).
+	//   mariadbEnv: default <instance>-mariadb-env. Key MARIADB_ROOT_PASSWORD.
+	//               Read by the mariadb container (envFrom). The value must
+	//               equal DB_ROOT_PASSWD. A separate Secret keeps the admin
+	//               password out of the MariaDB container.
+	//
+	// A pod does not start while a referenced Secret or key is missing. The
+	// root password is read by MariaDB only when it creates an empty data
+	// directory, so changing a value later does not re-key an existing
+	// database: see DEPLOYMENT_NOTES.md.
+	secretNames?: {
+		seafileEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		mariadbEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+	}
 
 	// Persistent storage. `data` holds Seafile libraries, file blocks and the
 	// generated configuration (mounted at /shared); `database` holds the
@@ -141,7 +153,7 @@ metadata: {
 }
 
 // debugValues exercises the full #config surface for local `cue vet` / `cue eval`.
-// The passwords are placeholders, not credentials.
+// It holds no secret value, because the module takes none: only Secret names.
 debugValues: {
 	image: {
 		repository: "seafileltd/seafile-mc"
@@ -171,8 +183,10 @@ debugValues: {
 	timezone:              "Europe/Stockholm"
 	seafileServerHostname: "seafile.example.com"
 	adminEmail:            "admin@example.com"
-	adminPassword:         "debug-admin-password-change-me"
-	dbRootPassword:        "debug-db-root-password-change-me"
+	secretNames: {
+		seafileEnv: "debug-seafile-env"
+		mariadbEnv: "debug-mariadb-env"
+	}
 	storage: {
 		data: {
 			size:         "100Gi"
