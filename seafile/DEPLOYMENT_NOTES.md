@@ -2,9 +2,9 @@
 
 ## Object names come from the instance name
 
-Every workload, Service, claim and Secret name starts with the instance name, and the Seafile
-container finds MariaDB and Memcached through those names (`DB_HOST`, the cache `LOCATION`, the
-init container's wait loop). `#config` carries no second copy of the name; `components.cue`
+Every workload, Service and claim name, and each default Secret name, starts with the instance
+name. The Seafile container finds MariaDB and Memcached through those names (`DB_HOST`, the cache
+`LOCATION`, the init container's wait loop). `#config` carries no second copy of the name; `components.cue`
 declares the slot `#ctx: instance: name: string` because a field of the embedded `m.#Module` is
 not in lexical scope in the package.
 
@@ -12,27 +12,58 @@ A PersistentVolumeClaim cannot be renamed and a StatefulSet selector is immutabl
 instance name is fixed once data exists. To adopt claims that already exist, name the instance as
 the old release was named and keep the component names `seafile`, `mariadb` and `memcached`.
 
-## Passwords reach the containers through an env Secret
+## Passwords come from Secrets that exist before the apply
 
-The catalog has no per-key secret reference for container env. Each component that needs a
-password renders its own Secret, keyed by environment variable name, and mounts it with `envFrom`:
+The module renders no Secret and `#config` holds no password. The values of an instance are
+stored in the cluster, so a password there would be stored there too. Each container reads its
+password from a Secret that someone else created, by name, with `envFrom`. A pod does not start
+while its Secret is missing, so create both Secrets in the instance namespace before the first
+apply.
 
-| Secret | Keys | Read by |
-|---|---|---|
-| `<instance>-seafile-env` | `DB_ROOT_PASSWD`, `SEAFILE_ADMIN_PASSWORD` | the `seafile` container |
-| `<instance>-mariadb-env` | `MARIADB_ROOT_PASSWORD` | the `mariadb` container |
+| Slot | Default name | Keys | Read by |
+|---|---|---|---|
+| `secretNames.seafileEnv` | `<instance>-seafile-env` | `DB_ROOT_PASSWD`, `SEAFILE_ADMIN_PASSWORD` | the `seafile` container |
+| `secretNames.mariadbEnv` | `<instance>-mariadb-env` | `MARIADB_ROOT_PASSWORD` | the `mariadb` container |
 
-Two Secrets, not one, so MariaDB never receives the admin password. The values come from `#config`
-as plain strings: keep them out of git. A rotation goes through the declaration and an apply; a
-live edit of the Secret is overwritten by the next apply.
+- `DB_ROOT_PASSWD` and `MARIADB_ROOT_PASSWORD` are the same MariaDB root password. Two Secrets,
+  so MariaDB never receives the admin password.
+- Extra keys in a Secret end up in the container environment too, because of `envFrom`. Keep the
+  Secrets to the keys in the table.
+- A change to a Secret reaches a container only when its pod restarts. With `OnDelete`, delete
+  the pod.
+- The module cannot check a Secret. A missing Secret shows as a pod stuck in
+  `CreateContainerConfigError`. A missing key does not stop the pod, because `envFrom` takes
+  whatever keys exist: the variable is absent and Seafile or MariaDB fails later at start. A wrong
+  value shows as a database login failure.
 
-Changing a password in `#config` does not change it inside the databases:
+Changing a password in the Secret does not change it inside the databases:
 
 - MariaDB reads `MARIADB_ROOT_PASSWORD` only when it creates an empty data directory. Change the
-  root password in MariaDB (`ALTER USER`) before or together with the declaration, or the declared
-  password and the database disagree.
+  root password in MariaDB (`ALTER USER`) first, then change both Secrets and restart both pods.
+  Seafile's own configuration on the `/shared` claim may also hold the database login: check it
+  before a rotation.
 - `SEAFILE_ADMIN_PASSWORD` creates the admin account on first boot only. Change an existing
   admin's password in the web UI or with Seafile's own reset script.
+
+### Moving from version 1 of this module
+
+Version 1 rendered both Secrets from `adminPassword` and `dbRootPassword`, under the default names
+above. Those two Secrets are in the instance inventory. An apply of version 2 prunes them because
+the render no longer holds them, unless the apply passes `--no-prune`. Do not let the prune
+remove the Secrets the pods read:
+
+1. Create two new Secrets with the keys above and the current values, under other names.
+2. Set `secretNames.seafileEnv` and `secretNames.mariadbEnv` to them and delete the two password
+   values from the instance.
+3. Apply. Only the Secret name in the two pod templates changes. Use `updateStrategy: OnDelete`
+   to restart at a time you choose.
+
+If the prune removes them anyway, the default pod templates do not change, so nothing rolls and the
+running pods keep their environment. The next restart (drain, OOM, a deleted pod under `OnDelete`)
+then fails with `CreateContainerConfigError` until the Secrets exist again.
+
+Not tested on a cluster. Creating the old names yourself before the apply does not help, because
+the prune removes by name.
 
 ## Update strategy is a value
 
@@ -90,6 +121,10 @@ move from `secretKeyRef` entries to `envFrom`.
   the memcached ReplicaSet, then apply; the new workloads adopt the pods. Check that every
   rendered workload name equals a live one first: a renamed workload starts a second pod on the
   same `ReadWriteOnce` claim.
+- **Secrets.** The new Secrets do not exist yet. Create `<instance>-seafile-env` and
+  `<instance>-mariadb-env` (or the names in `secretNames`) before the first apply, with the
+  values of the legacy Secret: `db-root-password` is `DB_ROOT_PASSWD` and
+  `MARIADB_ROOT_PASSWORD`, `admin-password` is `SEAFILE_ADMIN_PASSWORD`.
 - **Pod roll.** The template changed (env source and label), so a pod restarts the next time it
   is replaced. With `updateStrategy: OnDelete` the restart happens when you delete the pod.
 - **Orphan Secret.** The legacy `<release>-seafile-secret` stays in the cluster, unmanaged,

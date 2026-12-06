@@ -1,4 +1,4 @@
-module: "opmodel.dev/modules/seafile@v1"
+module: "opmodel.dev/modules/seafile@v2"
 language: {
 	version: "v0.17.0"
 }

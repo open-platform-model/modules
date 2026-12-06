@@ -6,21 +6,24 @@
 //   mariadb   — MariaDB (StatefulSet), /var/lib/mysql volume.
 //   memcached — Memcached (Deployment), memory only.
 //
-// Object names are `<instance>-<component>` (and `-<volume>` for a volume,
-// `-<key>` for a Secret), the names the legacy module rendered. Rename a
-// component and the Services, workloads and claims change name with it.
+// Object names are `<instance>-<component>` (and `-<volume>` for a volume),
+// the names the legacy module rendered. Rename a component and the Services,
+// workloads and claims change name with it.
+//
+// No Secret is rendered. The two containers read their passwords by `envFrom`
+// from Secrets that already exist: `<instance>-seafile-env` and
+// `<instance>-mariadb-env`, or the names in `#config.secretNames`.
 package seafile
 
 import (
 	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
 )
 
 // Re-declared on purpose: a field of the embedded m.#Module is not in lexical
 // scope here, and declaring the slot makes the references below resolve to
 // the value core computes. The instance name builds the Service hostnames and
-// the Secret names.
+// the default Secret names.
 #ctx: instance: name: string
 
 #components: {
@@ -29,13 +32,12 @@ import (
 	//// Seafile — Seahub web UI and fileserver
 	////
 	//// Plain HTTP on :80; TLS ends at the gateway in front. The two
-	//// passwords reach the container through a Secret rendered below, whose
-	//// keys are the environment variable names (envFrom).
+	//// passwords reach the container from an existing Secret whose keys are
+	//// the environment variable names (envFrom).
 	/////////////////////////////////////////////////////////////////
 
 	seafile: {
 		bp.#StatefulWorkload
-		res.#Secrets
 		tr.#Expose
 
 		// Conditional ingress
@@ -47,9 +49,12 @@ import (
 
 		_volumes: spec.statefulWorkload.volumes
 
-		// Object names are <instance>-<component>-<key>, so the env Secret
-		// below is addressable from envFrom by this computed name.
-		_envSecretName: "\(#ctx.instance.name)-seafile-env"
+		// Slot `seafileEnv`: a Secret that exists before the apply (keys
+		// DB_ROOT_PASSWD and SEAFILE_ADMIN_PASSWORD); referenced, never rendered.
+		_envSecretName: string | *"\(#ctx.instance.name)-seafile-env"
+		if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
+			_envSecretName: #config.secretNames.seafileEnv
+		}
 
 		// Where the Seafile image keeps its libraries and generated config.
 		_dataDir: "/shared"
@@ -150,8 +155,8 @@ import (
 						targetPort: 80
 					}
 
-					// DB_ROOT_PASSWD and SEAFILE_ADMIN_PASSWORD arrive from the env
-					// Secret below: the catalog has no per-key secret reference.
+					// DB_ROOT_PASSWD and SEAFILE_ADMIN_PASSWORD arrive from the
+					// existing Secret named above.
 					envFrom: [{secretRef: name: _envSecretName}]
 
 					env: {
@@ -232,11 +237,6 @@ import (
 				}
 				type: #config.serviceType
 			}
-
-			secrets: env: data: {
-				DB_ROOT_PASSWD:         #config.dbRootPassword
-				SEAFILE_ADMIN_PASSWORD: #config.adminPassword
-			}
 		}
 	}
 
@@ -244,19 +244,24 @@ import (
 	//// MariaDB — relational store for Seafile
 	////
 	//// Seafile creates ccnet_db, seafile_db and seahub_db on first boot
-	//// through the root account.
+	//// through the root account. MariaDB reads the root password from an
+	//// existing Secret.
 	/////////////////////////////////////////////////////////////////
 
 	mariadb: {
 		bp.#StatefulWorkload
-		res.#Secrets
 		tr.#Expose
 
 		metadata: name: "mariadb"
 
 		_volumes: spec.statefulWorkload.volumes
 
-		_envSecretName: "\(#ctx.instance.name)-mariadb-env"
+		// Slot `mariadbEnv`: a Secret that exists before the apply (key
+		// MARIADB_ROOT_PASSWORD); referenced, never rendered.
+		_envSecretName: string | *"\(#ctx.instance.name)-mariadb-env"
+		if #config.secretNames != _|_ if #config.secretNames.mariadbEnv != _|_ {
+			_envSecretName: #config.secretNames.mariadbEnv
+		}
 
 		if #config.mariadbResources != _|_ {
 			spec: statefulWorkload: container: resources: #config.mariadbResources
@@ -278,7 +283,7 @@ import (
 						targetPort: 3306
 					}
 
-					// MARIADB_ROOT_PASSWORD arrives from the env Secret below.
+					// MARIADB_ROOT_PASSWORD arrives from the existing Secret named above.
 					envFrom: [{secretRef: name: _envSecretName}]
 
 					env: {
@@ -326,8 +331,6 @@ import (
 				}
 				type: "ClusterIP"
 			}
-
-			secrets: env: data: MARIADB_ROOT_PASSWORD: #config.dbRootPassword
 		}
 	}
 
