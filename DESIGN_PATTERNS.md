@@ -120,7 +120,8 @@ cluster object and a value there is stored with them. `seafile` is the first mod
 pattern.
 
 - `#config` has no secret field. It has an optional `secretNames?: {<slot>?: string}`, one slot
-  per Secret, with no default in `#config` and a DNS-1123 constraint on each name.
+  per Secret, with no default in `#config` and a DNS-1123 subdomain constraint on each name (the
+  pattern and at most 253 characters, via `import "strings"`).
 - The component computes the default name from the instance name and lets the slot override it.
   The conditional is hoisted, as in section 6.
 - The container reads the Secret with `envFrom: [{secretRef: name: _envSecretName}]`. The module
@@ -133,7 +134,7 @@ pattern.
 ```cue
 // module.cue
 secretNames?: {
-    seafileEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+    seafileEnv?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 }
 
 // components.cue

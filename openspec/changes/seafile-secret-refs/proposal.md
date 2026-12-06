@@ -64,8 +64,8 @@ mariadb: {bp.#StatefulWorkload, res.#Secrets, tr.#Expose, ...}
 // seafile/module.cue
 #config: {
 	secretNames?: {
-		seafileEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
-		mariadbEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		seafileEnv?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		mariadbEnv?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	}
 	...
 }

@@ -25,8 +25,8 @@ change amends.
   computes it from `#ctx.instance.name`, as version 1 did for the rendered name.
 - Slot names are the Secret roles, `seafileEnv` and `mariadbEnv`, not the container names, so a
   later extra Secret has a place.
-- A name is checked against the DNS-1123 subdomain pattern in `#config`, so a bad override fails
-  at build and not at apply.
+- A name is checked against the DNS-1123 subdomain rule in `#config` (pattern plus at most 253
+  characters), so a bad override fails at build and not at apply.
 - Two Secrets stay, so the MariaDB container never receives the admin password.
 - Path major v2: see the proposal. `Version` is `2.0.0` in the same commit because the version
   major must equal the path major for every gate.

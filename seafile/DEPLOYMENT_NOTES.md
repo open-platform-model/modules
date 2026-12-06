@@ -58,6 +58,10 @@ remove the Secrets the pods read:
 3. Apply. Only the Secret name in the two pod templates changes. Use `updateStrategy: OnDelete`
    to restart at a time you choose.
 
+If the prune removes them anyway, the default pod templates do not change, so nothing rolls and the
+running pods keep their environment. The next restart (drain, OOM, a deleted pod under `OnDelete`)
+then fails with `CreateContainerConfigError` until the Secrets exist again.
+
 Not tested on a cluster. Creating the old names yourself before the apply does not help, because
 the prune removes by name.
 

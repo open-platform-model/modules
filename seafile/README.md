@@ -78,8 +78,9 @@ values: {
 
 Version 1 (`opmodel.dev/modules/seafile@v1`) took `adminPassword` and `dbRootPassword` as plain
 strings and rendered the Secrets `<instance>-seafile-env` and `<instance>-mariadb-env`. Version 2
-removes both fields and renders no Secret. The default Secret names are the same, so a Secret the
-old render created keeps working. To move an instance:
+removes both fields and renders no Secret. The default Secret names are the same, but version 1 owns
+those Secrets and an apply of version 2 prunes them. The pods keep running until their next
+restart, which then fails. To move an instance:
 
 1. Create two Secrets with the same keys and the current values, under names that version 1 did
    not use, for example `<instance>-seafile-credentials` and `<instance>-mariadb-credentials`.

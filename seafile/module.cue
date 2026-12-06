@@ -18,6 +18,7 @@
 package seafile
 
 import (
+	"strings"
 	id "opmodel.dev/modules/seafile/identity"
 	m "opmodel.dev/core@v2"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
@@ -86,11 +87,11 @@ metadata: {
 	adminEmail!: string & !=""
 
 	// Secrets are referenced, never carried. The module renders no Secret and
-	// holds no password: the Seafile container reads its two passwords from
-	// Secrets that exist before the instance is applied, created by a tool of
-	// the operator's choice (SOPS, a secret operator, kubectl). `#config` and
-	// the instance values are stored in cluster objects, so a secret value in
-	// either would be stored there too.
+	// holds no password: the seafile and mariadb containers each read their
+	// password from a Secret that exists before the instance is applied,
+	// created by a tool of the operator's choice (SOPS, a secret operator,
+	// kubectl). `#config` and the instance values are stored in cluster
+	// objects, so a secret value in either would be stored there too.
 	//
 	//   seafileEnv: default <instance>-seafile-env. Keys DB_ROOT_PASSWD
 	//               (MariaDB root password, as the Seafile server needs it) and
@@ -101,13 +102,14 @@ metadata: {
 	//               equal DB_ROOT_PASSWD. A separate Secret keeps the admin
 	//               password out of the MariaDB container.
 	//
-	// A pod does not start while a referenced Secret or key is missing. The
-	// root password is read by MariaDB only when it creates an empty data
+	// A pod does not start while a referenced Secret is missing. A missing key
+	// does not stop it (envFrom takes the keys that exist) and the server
+	// fails later at start. The root password is read by MariaDB only when it creates an empty data
 	// directory, so changing a value later does not re-key an existing
 	// database: see DEPLOYMENT_NOTES.md.
 	secretNames?: {
-		seafileEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
-		mariadbEnv?: string & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		seafileEnv?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		mariadbEnv?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	}
 
 	// Persistent storage. `data` holds Seafile libraries, file blocks and the
