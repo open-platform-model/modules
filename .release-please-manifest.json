@@ -1,13 +1,13 @@
 {
-  "apprise": "3.0.2",
-  "cert_manager": "2.0.5",
-  "gotify": "3.0.2",
-  "istio_ambient": "2.0.5",
-  "k8up": "4.0.2",
-  "linstor": "1.0.0",
-  "metallb": "3.0.2",
-  "metric_server": "1.0.0",
-  "ntfy": "3.0.2",
-  "seafile": "1.0.0",
-  "web_app": "1.0.5"
+  "apprise": "3.0.3",
+  "cert_manager": "2.0.6",
+  "gotify": "3.0.3",
+  "istio_ambient": "2.0.6",
+  "k8up": "4.0.3",
+  "linstor": "1.1.0",
+  "metallb": "3.0.3",
+  "metric_server": "1.1.0",
+  "ntfy": "3.0.3",
+  "seafile": "2.0.0",
+  "web_app": "1.0.6"
 }
