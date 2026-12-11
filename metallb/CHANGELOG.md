@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.1.0](https://github.com/open-platform-model/modules/compare/modules/metallb/v3.0.2...modules/metallb/v3.1.0) (2026-12-11)
+
+
+### Features
+
+* **metallb:** take the memberlist key from an existing Secret ([#80](https://github.com/open-platform-model/modules/issues/80)) ([f72e35e](https://github.com/open-platform-model/modules/commit/f72e35ea4336ed8dee5f7cd3a92e1303d067e9c0))
+
+
+### Bug Fixes
+
+* **deps:** bump core, catalogs/opm, app images and workflow actions ([#61](https://github.com/open-platform-model/modules/issues/61)) ([cc2a4d4](https://github.com/open-platform-model/modules/commit/cc2a4d4e606cd1f21e85a1b5b7f93512eb813fb4))
+
 ## [3.0.2](https://github.com/open-platform-model/modules/compare/modules/metallb/v3.0.1...modules/metallb/v3.0.2) (2026-09-30)
 
 
