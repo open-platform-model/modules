@@ -448,12 +448,13 @@ if #config.speaker.memberlistSecretRef != _|_ {
 		}
 
 		// memberlistSecretRef: an existing Secret, mounted by its exact name;
-		// no Secret is rendered. The chosen key is projected to `secretkey`.
+		// no Secret is rendered. Only the key `secretkey` is mounted, so a
+		// Secret without it fails at mount rather than at speaker start.
 		if #config.speaker.memberlistSecretRef != _|_ {
 			spec: volumes: memberlist: secretRef: {
 				name: #config.speaker.memberlistSecretRef.name
 				items: [{
-					key:  #config.speaker.memberlistSecretRef.key
+					key:  "secretkey"
 					path: "secretkey"
 				}]
 				defaultMode: 420

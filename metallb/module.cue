@@ -86,19 +86,19 @@ metadata: {
 		// mounts this one. The instance values are stored in a cluster object,
 		// so a key set in memberlistKey would be stored there too.
 		//
-		//   name: the Secret's name.
-		//   key:  the data key that holds the gossip key; default "secretkey",
-		//         the key upstream MetalLB uses. It is mounted as the file
-		//         `secretkey`, the name the speaker reads, whatever the key is.
+		//   name: the Secret's name. The Secret holds the gossip key under the
+		//         data key `secretkey`, the key and file name the speaker reads.
 		//
 		// The speaker pod does not start while the Secret or the key is missing.
 		memberlistSecretRef?: {
 			name!: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
-			key:   *"secretkey" | (string & strings.MaxRunes(253) & =~"^[-._a-zA-Z0-9]+$")
 		}
-
-		matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}])
 	}
+
+	// Exactly one memberlist key source. A hidden sibling, not an embedding in
+	// speaker: matchN embedded in a struct makes that struct accept unknown
+	// fields, so a typo under speaker would build.
+	_speakerKeySource: matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}]) & speaker
 }
 
 // debugValues exercises the full #config surface for local `cue vet` / `cue eval`.

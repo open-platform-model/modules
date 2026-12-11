@@ -70,37 +70,30 @@ neither, fails at build.
 speaker: memberlistKey: "<generated key>"
 ```
 
+Generate a memberlist key with:
+
+```bash
+head -c 128 /dev/urandom | base64 | tr -d '\n'
+```
+
 The value is stored in the instance values and in the rendered Secret.
 
-**From an existing Secret.** `speaker.memberlistSecretRef` names a Secret that exists in the
+**From an existing Secret.** `speaker.memberlistSecretRef.name` names a Secret that exists in the
 speaker's namespace before the apply. OPM renders no memberlist Secret, takes no key value, and
 mounts the named Secret. Use this when the key is created outside OPM (SOPS, a secret operator,
 `kubectl`), so that no secret value lands in the instance values:
 
 ```cue
-speaker: memberlistSecretRef: {
-	name: "metallb-memberlist" // the existing Secret
-	key:  "secretkey"          // optional; "secretkey" is the default
-}
+speaker: memberlistSecretRef: name: "metallb-memberlist"
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `name` | none, required | Name of the existing Secret, in the speaker's namespace |
-| `key` | `secretkey` | Data key that holds the gossip key; mounted as the file `secretkey`, the name the speaker reads |
-
-The speaker pod does not start while the Secret or the key is missing. Create it first, for
-example:
+The Secret holds the gossip key under the data key `secretkey`, the key upstream MetalLB uses and
+the file name the speaker reads. Only that key is mounted. The speaker pod does not start while
+the Secret or the key is missing. Create it first, for example:
 
 ```bash
 kubectl -n metallb-system create secret generic metallb-memberlist \
   --from-literal=secretkey="$(head -c 128 /dev/urandom | base64 | tr -d '\n')"
-```
-
-Generate a memberlist key with:
-
-```bash
-head -c 128 /dev/urandom | base64 | tr -d '\n'
 ```
 
 Moving an applied instance from `memberlistKey` to `memberlistSecretRef`: see

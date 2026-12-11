@@ -11,13 +11,14 @@ Secret volume, so the module can mount a Secret that already exists and take its
 
 **`metallb/` (release class `feat:`):**
 
-- Add `speaker.memberlistSecretRef?: {name!, key}`. `name` names an existing Secret in the
-  speaker's namespace; `key` is its data key, default `secretkey`, the key upstream MetalLB uses.
-- `speaker.memberlistKey` becomes optional. `#config` requires exactly one of the two
-  (`matchN(1, ...)`), so setting both or neither fails at build.
+- Add `speaker.memberlistSecretRef?: {name!}`. `name` names an existing Secret in the speaker's
+  namespace that holds the key under the data key `secretkey`, the key upstream MetalLB uses.
+- `speaker.memberlistKey` becomes optional. `#config` requires exactly one of the two with
+  `matchN(1, ...)` on a hidden sibling, so setting both or neither fails at build and `speaker`
+  stays closed.
 - With the reference, the module renders no memberlist Secret. The speaker's `memberlist` volume
-  mounts the named Secret by exact name and projects `key` to the file `secretkey`, which the
-  speaker reads. `controller-role`'s `resourceNames` entry for the memberlist Secret follows the
+  mounts the named Secret by exact name with only the key `secretkey`, the file the speaker
+  reads. `controller-role`'s `resourceNames` entry for the memberlist Secret follows the
   referenced name.
 - With `memberlistKey`, every rendered object is byte-identical to version 3.0.2.
 - README and `DEPLOYMENT_NOTES.md` document both sources, an example and the move from the value
@@ -57,10 +58,9 @@ speaker: {
 	memberlistKey?: string
 	memberlistSecretRef?: {
 		name!: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
-		key:   *"secretkey" | (string & strings.MaxRunes(253) & =~"^[-._a-zA-Z0-9]+$")
 	}
-	matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}])
 }
+_speakerKeySource: matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}]) & speaker
 
 // metallb/components.cue (speaker, component level)
 if #config.speaker.memberlistSecretRef == _|_ {
@@ -70,7 +70,7 @@ if #config.speaker.memberlistSecretRef == _|_ {
 if #config.speaker.memberlistSecretRef != _|_ {
 	spec: volumes: memberlist: secretRef: {
 		name: #config.speaker.memberlistSecretRef.name
-		items: [{key: #config.speaker.memberlistSecretRef.key, path: "secretkey"}]
+		items: [{key: "secretkey", path: "secretkey"}]
 		defaultMode: 420
 	}
 }
@@ -96,8 +96,9 @@ the module already carries. No `task deps:update` is needed. The change uses the
 - An operator who sets `memberlistKey` does nothing. An operator who wants the reference creates
   the Secret first and follows the move in `DEPLOYMENT_NOTES.md`.
 - Principle V: `memberlistSecretRef` is needed by an operator who must keep secret values out of
-  the instance values; without it that operator cannot use the module. `key` exists because a
-  Secret made by another tool may not use the key `secretkey`.
+  the instance values; without it that operator cannot use the module. It has no `key` field:
+  every tool that creates the Secret can name the key `secretkey`, upstream's chart has no such
+  knob either, and adding one later is a `feat` while removing it would be a `feat!`.
 
 ## Enhancement
 
