@@ -24,11 +24,12 @@ pools are deliberately **not** part of this module.
 | `crds` | 9 × CustomResourceDefinition | All MetalLB CRD types, vendored from upstream v0.16.1 |
 | `controller` | Deployment | IP address assignment controller (`--webhook-mode=disabled`) |
 | `speaker` | DaemonSet | Per-node L2 announcement daemon (hostNetwork, root, NET_RAW) |
-| `controller-rbac` / `controller-role` | ClusterRole/Role + bindings | Controller permissions (memberlist Secret + Deployment scoped via `resourceNames`) |
+| `controller-rbac` / `controller-role` | ClusterRole/Role + bindings | Controller permissions (memberlist Secret, rendered or referenced, + Deployment scoped via `resourceNames`) |
 | `speaker-rbac` / `speaker-role` | ClusterRole/Role + bindings | Speaker permissions (memberlist Secret scoped; controller SA is a second subject on the role binding) |
 
-The speaker's memberlist gossip key is modeled in-module (`speaker.memberlistKey`) and rendered
-as the Secret `{instance}-speaker-memberlist`.
+The speaker's memberlist gossip key comes from one of two sources. With `speaker.memberlistKey`
+the module renders it as the Secret `{instance}-speaker-memberlist`. With
+`speaker.memberlistSecretRef` the module renders no Secret and mounts an existing one.
 
 ## v0.16.1 notes (vs the legacy v0.15.3 module)
 
@@ -46,15 +47,24 @@ as the Secret `{instance}-speaker-memberlist`.
 ## ⚠ Instance naming
 
 RBAC `resourceNames` scoping references the **rendered** object names
-(`metallb-controller`, `metallb-speaker-memberlist`), which embed the ModuleInstance name.
+(`metallb-controller`, and `metallb-speaker-memberlist` when the key comes from
+`speaker.memberlistKey`), which embed the ModuleInstance name. With
+`speaker.memberlistSecretRef` the memberlist entry is the referenced Secret's name instead.
 Deploy as an instance named exactly `metallb` in namespace `metallb-system`.
 
 ## Configuration
 
 See `#config` in `module.cue`: `image{repository,tag,digest,pullPolicy}`,
-`controller{logLevel,replicas,resources?}`, `speaker{logLevel,resources?,memberlistKey}`.
+`controller{logLevel,replicas,resources?}`,
+`speaker{logLevel,resources?,memberlistKey?,memberlistSecretRef?}`.
 
-`speaker.memberlistKey` is a plain string; OPM creates and manages the Secret from it:
+### Memberlist key
+
+Set exactly one of `speaker.memberlistKey` and `speaker.memberlistSecretRef`. Setting both, or
+neither, fails at build.
+
+**From a value.** `speaker.memberlistKey` is a plain string; OPM renders and manages the Secret
+`{instance}-speaker-memberlist` from it:
 
 ```cue
 speaker: memberlistKey: "<generated key>"
@@ -65,6 +75,29 @@ Generate a memberlist key with:
 ```bash
 head -c 128 /dev/urandom | base64 | tr -d '\n'
 ```
+
+The value is stored in the instance values and in the rendered Secret.
+
+**From an existing Secret.** `speaker.memberlistSecretRef.name` names a Secret that exists in the
+speaker's namespace before the apply. OPM renders no memberlist Secret, takes no key value, and
+mounts the named Secret. Use this when the key is created outside OPM (SOPS, a secret operator,
+`kubectl`), so that no secret value lands in the instance values:
+
+```cue
+speaker: memberlistSecretRef: name: "metallb-memberlist"
+```
+
+The Secret holds the gossip key under the data key `secretkey`, the key upstream MetalLB uses and
+the file name the speaker reads. Only that key is mounted. The speaker pod does not start while
+the Secret or the key is missing. Create it first, for example:
+
+```bash
+kubectl -n metallb-system create secret generic metallb-memberlist \
+  --from-literal=secretkey="$(head -c 128 /dev/urandom | base64 | tr -d '\n')"
+```
+
+Moving an applied instance from `memberlistKey` to `memberlistSecretRef`: see
+`DEPLOYMENT_NOTES.md`.
 
 ## Re-vendoring CRDs
 

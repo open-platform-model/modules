@@ -146,6 +146,57 @@ if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
 
 Removing a secret field and the Secret it fed is a breaking change (`feat!`).
 
+**Additive variant: a reference beside the value field.** A module that already takes a secret
+value can add the reference without removing the value, so the change is a `feat` and the path
+major stays. `metallb` (`speaker.memberlistKey` / `speaker.memberlistSecretRef`) is the first
+module on this variant.
+
+- The value field becomes optional and gains an optional `<name>SecretRef?: {name!}` sibling.
+  `#config` requires exactly one of the two with `matchN(1, [...])` on a hidden sibling field,
+  `_<name>Source: matchN(...) & <parent>`. Never embed `matchN` in the struct that holds the
+  fields: an embedded `matchN` makes that struct, and every struct in it, accept unknown fields,
+  so a typo builds. Relaxing the value field from required to optional breaks no instance: every
+  instance that built before still sets it.
+- `name` carries the DNS-1123 subdomain constraint above. The Secret holds the value under the
+  data key the module rendered before. Add a `key` field only when a consumer needs another key:
+  adding it later is a `feat`, removing it is a `feat!`.
+- The rendered Secret and the reference are two hoisted guards (section 6), one per source. With
+  the value, the module renders the Secret exactly as before, so an instance that sets the value
+  renders byte-identical objects; prove it by rendering both trees with the same values.
+- A volume reads the reference with the catalog's `secretRef:` source and
+  `items: [{key: <key>, path: <file the app reads>}]`, so only that key is mounted and a Secret
+  without it fails at mount. An env consumer reads it with `envFrom`, as above: the Secret's keys
+  must be the env var names, because the catalog's env schema has no per-key Secret reference.
+- Anything else that names the rendered Secret (RBAC `resourceNames`, an env value) follows the
+  referenced name.
+- The module's `DEPLOYMENT_NOTES.md` gives the move from the value to the reference: create the
+  Secret under a name other than the rendered one, because the apply that drops the rendered
+  Secret prunes that name.
+
+```cue
+// module.cue, inside #config
+speaker: {
+    memberlistKey?: string
+    memberlistSecretRef?: {
+        name!: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+    }
+}
+_speakerKeySource: matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}]) & speaker
+
+// components.cue (component level, hoisted)
+if #config.speaker.memberlistSecretRef == _|_ {
+    spec: secrets: memberlist: data: secretkey: #config.speaker.memberlistKey
+    spec: volumes: memberlist: secret: {from: spec.secrets.memberlist, defaultMode: 420}
+}
+if #config.speaker.memberlistSecretRef != _|_ {
+    spec: volumes: memberlist: secretRef: {
+        name: #config.speaker.memberlistSecretRef.name
+        items: [{key: "secretkey", path: "secretkey"}]
+        defaultMode: 420
+    }
+}
+```
+
 ---
 
 ## 2. Local #storageVolume Definition

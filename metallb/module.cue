@@ -16,12 +16,15 @@
 //
 // ⚠ Instance-name coupling: RBAC resourceNames scoping references the
 // rendered object names `metallb-controller` (Deployment) and
-// `metallb-speaker-memberlist` (Secret), both of which embed the
-// ModuleInstance name. Deploy this module as an instance named exactly
-// `metallb` (namespace `metallb-system`).
+// `metallb-speaker-memberlist` (Secret, when rendered from
+// speaker.memberlistKey), both of which embed the ModuleInstance name.
+// Deploy this module as an instance named exactly `metallb` (namespace
+// `metallb-system`).
 package metallb
 
 import (
+	"strings"
+
 	id "opmodel.dev/modules/metallb/identity"
 	m "opmodel.dev/core@v2"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
@@ -68,12 +71,34 @@ metadata: {
 		logLevel: "debug" | *"info" | "warn" | "error"
 		// Resource requests and limits (optional — omit to use cluster defaults).
 		resources?: res.#ResourceRequirementsSchema
-		// Memberlist gossip encryption key — shared across all speaker pods.
-		// OPM creates and manages the K8s Secret from this value. Generate with:
+		// The memberlist gossip encryption key, shared across all speaker pods.
+		// Set exactly one of memberlistKey and memberlistSecretRef.
+		//
+		// memberlistKey: the key as a plain string. OPM renders the Secret
+		// {instance}-speaker-memberlist from it. Generate with:
 		//   head -c 128 /dev/urandom | base64 | tr -d '\n'
 		// 0013: becomes c.#Secret when core ships it; plain string until then.
-		memberlistKey: string
+		memberlistKey?: string
+
+		// memberlistSecretRef: a Secret that exists before the apply, in the
+		// speaker's namespace, created by a tool of the operator's choice (SOPS,
+		// a secret operator, kubectl). OPM renders no memberlist Secret and
+		// mounts this one. The instance values are stored in a cluster object,
+		// so a key set in memberlistKey would be stored there too.
+		//
+		//   name: the Secret's name. The Secret holds the gossip key under the
+		//         data key `secretkey`, the key and file name the speaker reads.
+		//
+		// The speaker pod does not start while the Secret or the key is missing.
+		memberlistSecretRef?: {
+			name!: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+		}
 	}
+
+	// Exactly one memberlist key source. A hidden sibling, not an embedding in
+	// speaker: matchN embedded in a struct makes that struct accept unknown
+	// fields, so a typo under speaker would build.
+	_speakerKeySource: matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}]) & speaker
 }
 
 // debugValues exercises the full #config surface for local `cue vet` / `cue eval`.
