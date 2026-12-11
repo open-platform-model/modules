@@ -60,7 +60,6 @@ every tool to special-case per-module CUE binaries and made "publish all changed
 - Commits are conventional commits scoped to the module directory. release-please attributes a bump
   by the files a commit touches, and a commit that spans several module directories bumps each.
 - A request in words to build, apply or implement an OpenSpec change, or to work through its tasks, loads `idea-to-code:build` and never `openspec-apply-change`.
-- Rules file: `RULES.md`
 
 ## Layout
 

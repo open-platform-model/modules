@@ -5,8 +5,8 @@ delivers a task of a cross-repo enhancement. The constitution is `openspec/confi
 
 ## The workflow
 
-- Non-trivial module work is an OpenSpec change. Scaffold it with the `openspec-new-change` or
-  `openspec-propose` skill. `openspec/config.yaml` holds the rules each artifact must meet.
+- Non-trivial module work is an OpenSpec change. Start it with the `/idea-to-code:idea` command.
+  `openspec/config.yaml` holds the rules each artifact must meet.
 - The schema is the project-local `module-change` schema in `openspec/schemas/`: proposal, design,
   tasks. It has no specs artifact by design. A module's contract is its `module.cue`, README and
   rendered manifests, and a prose spec would be a copy that no gate keeps honest. There is no
