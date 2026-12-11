@@ -146,6 +146,52 @@ if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
 
 Removing a secret field and the Secret it fed is a breaking change (`feat!`).
 
+**Additive variant: a reference beside the value field.** A module that already takes a secret
+value can add the reference without removing the value, so the change is a `feat` and the path
+major stays. `metallb` (`speaker.memberlistKey` / `speaker.memberlistSecretRef`) is the first
+module on this variant.
+
+- The value field becomes optional and gains an optional `<name>SecretRef?: {name!, key}`
+  sibling. `matchN(1, [...])` in `#config` requires exactly one of the two, so both or neither
+  fails at build. Relaxing the value field from required to optional breaks no instance: every
+  instance that built before still sets it.
+- `name` carries the DNS-1123 subdomain constraint above. `key` defaults to the key the module
+  rendered before and is checked against the Secret key pattern `^[-._a-zA-Z0-9]+$`, at most 253
+  characters.
+- The rendered Secret and the reference are two hoisted guards (section 6), one per source. With
+  the value, the module renders the Secret exactly as before, so an instance that sets the value
+  renders byte-identical objects; prove it by rendering both trees with the same values.
+- A volume reads the reference with the catalog's `secretRef:` source and
+  `items: [{key: <key>, path: <file the app reads>}]`, so any key lands under the file name the
+  app expects. Container env reads it with `envFrom`, as above.
+- Anything else that names the rendered Secret (RBAC `resourceNames`, an env value) follows the
+  referenced name.
+- The module's `DEPLOYMENT_NOTES.md` gives the move from the value to the reference: create the
+  Secret under a name other than the rendered one, because the apply that drops the rendered
+  Secret prunes that name.
+
+```cue
+// module.cue
+memberlistKey?: string
+memberlistSecretRef?: {
+    name!: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+    key:   *"secretkey" | (string & strings.MaxRunes(253) & =~"^[-._a-zA-Z0-9]+$")
+}
+matchN(1, [{memberlistKey!: _}, {memberlistSecretRef!: _}])
+
+// components.cue (component level, hoisted)
+if #config.speaker.memberlistSecretRef == _|_ {
+    spec: secrets: memberlist: data: secretkey: #config.speaker.memberlistKey
+    spec: volumes: memberlist: secret: from: spec.secrets.memberlist
+}
+if #config.speaker.memberlistSecretRef != _|_ {
+    spec: volumes: memberlist: secretRef: {
+        name: #config.speaker.memberlistSecretRef.name
+        items: [{key: #config.speaker.memberlistSecretRef.key, path: "secretkey"}]
+    }
+}
+```
+
 ---
 
 ## 2. Local #storageVolume Definition

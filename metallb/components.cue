@@ -23,6 +23,13 @@ import (
 	exp "opmodel.dev/catalogs/opm/resources/v1alpha1"
 )
 
+// The memberlist Secret's cluster name: the rendered name for an instance
+// named `metallb` (see module.cue), or the referenced Secret's name.
+_memberlistSecretName: string | *"metallb-speaker-memberlist"
+if #config.speaker.memberlistSecretRef != _|_ {
+	_memberlistSecretName: #config.speaker.memberlistSecretRef.name
+}
+
 #components: {
 
 	/////////////////////////////////////////////////////////////////
@@ -334,7 +341,8 @@ import (
 					// resources is conditionally set from component level — see
 					// the hoisted guard above the spec block.
 
-					// Memberlist secret key — mounted from the OPM-managed Secret.
+					// Memberlist secret key — mounted from the rendered or the
+					// referenced Secret (see the guards below the spec block).
 					// excludel2.yaml lands in /etc/metallb, where the speaker reads it.
 					volumeMounts: {
 						memberlist: spec.volumes.memberlist & {
@@ -380,15 +388,8 @@ import (
 				runAsUser:    0
 			}
 
-			// Memberlist gossip encryption key — managed by OPM. The operator
-			// provides the key as a plain string via #config.speaker.memberlistKey;
-			// the Secret renders as {instance}-speaker-memberlist and the volume
-			// ref below resolves to the same name automatically.
-			secrets: {
-				memberlist: {
-					data: secretkey: #config.speaker.memberlistKey
-				}
-			}
+			// The memberlist Secret and the memberlist volume's source are set
+			// from component level — see the hoisted guards below the spec block.
 
 			// Interfaces the speaker must never announce on. Upstream ships this
 			// as the `metallb-excludel2` ConfigMap mounted at /etc/metallb; without
@@ -422,16 +423,40 @@ import (
 				memberlist: {
 					name:     "memberlist"
 					readOnly: true
-					secret: {
-						from:        spec.secrets.memberlist
-						defaultMode: 420
-					}
 				}
 				excludel2: {
 					name:      "excludel2"
 					readOnly:  true
 					configMap: spec.configMaps.excludel2
 				}
+			}
+		}
+
+		// Memberlist gossip encryption key, from one of two sources (#config
+		// allows exactly one). Both guards are hoisted to component level, like
+		// the resources guard above. The speaker reads the file `secretkey` in
+		// the directory METALLB_ML_SECRET_KEY_PATH names.
+		//
+		// memberlistKey: OPM renders the Secret {instance}-speaker-memberlist
+		// with the data key `secretkey`; the volume ref resolves to that name.
+		if #config.speaker.memberlistSecretRef == _|_ {
+			spec: secrets: memberlist: data: secretkey: #config.speaker.memberlistKey
+			spec: volumes: memberlist: secret: {
+				from:        spec.secrets.memberlist
+				defaultMode: 420
+			}
+		}
+
+		// memberlistSecretRef: an existing Secret, mounted by its exact name;
+		// no Secret is rendered. The chosen key is projected to `secretkey`.
+		if #config.speaker.memberlistSecretRef != _|_ {
+			spec: volumes: memberlist: secretRef: {
+				name: #config.speaker.memberlistSecretRef.name
+				items: [{
+					key:  #config.speaker.memberlistSecretRef.key
+					path: "secretkey"
+				}]
+				defaultMode: 420
 			}
 		}
 	}
@@ -536,12 +561,13 @@ import (
 					verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
 				},
 				// Upstream scopes the memberlist secret list to its exact name
-				// (chart: metallb-memberlist; here the rendered name).
+				// (chart: metallb-memberlist; here the rendered name, or the
+				// referenced Secret's name).
 				{
 					apiGroups: [""]
 					resources: ["secrets"]
 					verbs: ["list"]
-					resourceNames: ["metallb-speaker-memberlist"]
+					resourceNames: [_memberlistSecretName]
 				},
 				// Read the controller Deployment (owner references) — scoped to
 				// the rendered Deployment name, as upstream scopes <fullname>-controller.
