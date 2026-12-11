@@ -14,8 +14,6 @@ context: |
 
   Owner gates: apply them with the `idea-to-code:owner-gate` skill.
 
-  Checks before a commit: `task check:commit`. It runs before every commit except a tests commit.
-
   # OPM Modules Development Constitution
 
   This repo holds the workspace's OPM module definitions, one CUE module per directory,
