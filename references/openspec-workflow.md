@@ -15,8 +15,8 @@ delivers a task of a cross-repo enhancement. The constitution is `openspec/confi
 - `openspec validate` still asks for spec deltas unless the change's `.openspec.yaml` says
   `skip_specs: true`. Write that marker when you create the change. If a change lacks it, add it.
 - Apply the mergeable-sections gate before you start. A section is one module, or one pattern applied
-  across modules, and each ends green. Split a request that does not cut into a
-  handful of such sections, using the phrasing in `openspec/config.yaml`.
+  across modules, and each ends green. Split a request that does not cut into
+  such sections into sequential changes, as the Execution Gate in `openspec/config.yaml` says.
 
 ## Durable decisions
 
