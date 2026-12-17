@@ -107,6 +107,8 @@ _Avoid_: bump type, severity
 **Line**:
 The part of the fleet that one branch builds: `main` is OPM v2, `v1` is the protected live
 maintenance line, and `v0_legacy` is frozen. A line has one CUE toolchain and one catalog.
+The name of a line is the generation of the module form, not the major of core: `main` builds on
+`opmodel.dev/core@v1`.
 _Avoid_: version, generation, stream
 
 **Train**:

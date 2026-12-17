@@ -24,7 +24,7 @@ package linstor
 
 import (
 	id "opmodel.dev/modules/linstor/identity"
-	m "opmodel.dev/core@v2"
+	m "opmodel.dev/core@v1"
 )
 
 // Module definition

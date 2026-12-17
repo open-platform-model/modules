@@ -159,7 +159,7 @@ names the line after the move.
   (1.2.0 or later), `opmodel.dev/catalogs/opm@v4`", and the status reads "stay stable SemVer"
   without "on the beta core".
 - One new paragraph after the table: "A module on `main` builds on core major 1 from the
-  release whose changelog entry reads `build on core 1.2.0`. Such a release needs tools on core
+  release whose changelog entry names core 1.2.0. Such a release needs tools on core
   major 1: the opm CLI 1.0.0-beta.15 or later, and in a cluster the controller 1.0.0-beta.11
   or later with a Platform on `opmodel.dev/catalogs/opm` 4.9.0 or later. An instance package
   that takes it pins the catalog 4.9.0 or later and imports core at major 1. An older opm CLI
@@ -170,6 +170,20 @@ module form, not the major of core: `main` builds on `opmodel.dev/core@v1`."
 
 `openspec/config.yaml`, the context block: "published contracts (`opmodel.dev/core@v1`,
 `opmodel.dev/catalogs/*`)".
+
+`openspec/config.yaml`, two sentences that are not true (the owner's answer at the result gate
+of section 1):
+
+- The pin rule, in Principle I and in the tasks rule on a dependency bump. Each keeps
+  `task deps:update` as the writer of a pin inside a major, and gains the exception: "A move
+  across a major is `cue mod get` and `cue mod tidy` in the module, as
+  `references/branches-and-versioning.md` says." A hand edit stays forbidden in both.
+- The delivery rule, the sentence "PRs here land as merge commits, so every section commit
+  reaches release-please on its own; a commit spanning several module directories bumps each
+  of them." It reads: "PRs here land as squash commits, so the pull request title is the one
+  commit that reaches release-please; it bumps each module directory that the pull request
+  touches." The same correction goes to any other sentence of the file that says pull requests
+  land as merge commits.
 
 `references/branches-and-versioning.md`:
 
@@ -199,8 +213,11 @@ opm instance build web --offline -o yaml
 It passes when all of these hold:
 
 - Each command exits 0.
-- The first command reports `web_app` at 1.1.0, and the sha256 of its output starts with
-  `e0e67ba8cbffbb90`, the value of the base render.
+- The first command reports `web_app` at 1.1.0. Its output equals the output of the 1.0.6
+  release, rendered by the opm CLI 1.0.0-beta.14 with `--version 1.0.6`, when the lines of the
+  label `module.opmodel.dev/version` are left out of both. A rendered object carries the
+  version of its module in that label, so the output of a new release never equals the output
+  of the release before it byte for byte. This was measured on the published `web_app` 1.1.0.
 - `web/cue.mod/module.cue` pins `opmodel.dev/modules/web_app@v1` at `v1.1.0`,
   `opmodel.dev/core@v1` at `v1.2.0` and the catalog at `v4.9.0` or later, and no core at
   major 2. `web/instance.cue` imports core at major 1.
@@ -240,9 +257,10 @@ opm module build opmodel.dev/modules/<name> -o yaml
 ```
 
 The read passes when the CLI reports the new minor of the module, the command exits 0, and
-the sha256 of the output starts with the value that `evidence/01-moved-fleet-trial/README.md`
-gives for the module. A render by module path prints the same bytes as a local render; the
-trial showed it on the published `web_app` 1.0.6.
+the output equals the output of the release before it, rendered by the opm CLI 1.0.0-beta.14
+with that version named, when the lines of the label `module.opmodel.dev/version` are left
+out of both. The hash of the trial does not serve here: it holds the old version in that
+label.
 
 ## Risks / Trade-offs
 

@@ -1,7 +1,7 @@
 # seafile
 
 Self-hosted [Seafile](https://www.seafile.com/) Community Edition (file sync and share) on the OPM
-v2 line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v2`; module path
+v2 line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/seafile@v2`).
 
 - **Upstream**: https://github.com/haiwen/seafile-docker

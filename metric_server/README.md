@@ -1,7 +1,7 @@
 # metric_server
 
 Kubernetes [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) on the OPM v2
-line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v2`; module path
+line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/metric_server@v1`). It serves the resource metrics API behind `kubectl top`
 and HorizontalPodAutoscaler.
 

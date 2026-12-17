@@ -9,7 +9,7 @@ Native apps exist for Android and iOS, and it can act as a
 Image pinned to `v2.28.0` by digest.
 
 > This is the OPM **v2-line** authoring of the module (`opmodel.dev/modules/ntfy` at path
-> major v2, core v2 + catalog v2). It renders the same workload as the v1-train module —
+> major v3, core v1 + catalog v4). It renders the same workload as the v1-train module —
 > verified by diffing the rendered component spec, including a byte-identical `server.yml`.
 
 ## Architecture

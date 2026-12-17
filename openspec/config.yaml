@@ -18,7 +18,7 @@ context: |
 
   This repo holds the workspace's OPM module definitions, one CUE module per directory,
   published as `opmodel.dev/modules/<name>` at its major. A module is a CONSUMER of the
-  published contracts (`opmodel.dev/core@v2`, `opmodel.dev/catalogs/*`); it defines no core
+  published contracts (`opmodel.dev/core@v1`, `opmodel.dev/catalogs/*`); it defines no core
   constructs and no catalog members. Pure CUE, no Go. `main` is the OPM v2 line; the live v1
   fleet is on the protected `v1` branch. Check the branch before scaffolding any change.
 
@@ -26,7 +26,9 @@ context: |
   Each module is released independently by release-please and pushed by `opm module publish`
   from the committed tree. What an operator pinned cannot change under them.
   - `identity/identity.cue` is written only by `opm module version set`; dependency pins only
-    by `task deps:update` from the workspace root. Never hand-edit either.
+    by `task deps:update` from the workspace root. A move across a major is `cue mod get` and
+    `cue mod tidy` in the module, as `references/branches-and-versioning.md` says. Never
+    hand-edit either.
   - Release class is decided per module by the conventional commit that touches it; a commit
     spanning several module directories bumps each of them.
   - A removed or renamed `#config` field, a changed default an operator relies on, or a
@@ -67,9 +69,9 @@ context: |
   A change is delivered as the sections of its `tasks.md` (`## N. Title` headings with `N.M`
   checkboxes). Two invariants hold at every section boundary; they replace any size limit on
   the change itself.
-  A section is one module, or one pattern applied across modules; PRs land as merge
-  commits, so each section's commit reaches release-please on its own and its type is
-  chosen for every module directory it touches.
+  A section is one module, or one pattern applied across modules; PRs land as squash
+  commits, so the pull request title is the one commit that reaches release-please, and its
+  type is chosen for every module directory that the pull request touches.
   - **Every merge leaves `main` releasable.** A section MUST end green under the validation
     gates. Nothing that would break `main` is carried across a section boundary.
   - **Work survives a session boundary.** The code commit of a section is the pause point: a session that
@@ -197,7 +199,8 @@ rules:
       own, split into a new OpenSpec change. Settle an unverified assumption before the change is proposed, never in a spike section."
     - Within a slice's section, order tasks by module directory; a fleet-wide change orders them by file or pattern instead.
     - A dependency bump is a `task deps:update` task run from the workspace root, never a hand
-      edit of `cue.mod/module.cue`.
+      edit of `cue.mod/module.cue`. A move across a major is `cue mod get` and `cue mod tidy`
+      in the module, as `references/branches-and-versioning.md` says.
     - A new module includes `opm mod init`, `README.md`, and registration in
       `release-please-config.json` plus `.release-please-manifest.json`.
     - Include one task per durable decision in design.md that lands it in `DESIGN_PATTERNS.md`,
@@ -238,9 +241,9 @@ operations:
         checked and what is uncommitted in the tree. A new session resumes by running `/idea-to-code:build`
         again: the checked boxes plus a clean tree are the resume state."
       - "Delivery mode: unless proposal.md carries `Delivery: one PR per section`, all section
-        commits ship in one PR after the last section. PRs here land as merge commits, so every
-        section commit reaches release-please on its own; a commit spanning several module
-        directories bumps each of them. In per-section mode the change stays active on main
+        commits ship in one PR after the last section. PRs here land as squash commits, so the
+        pull request title is the one commit that reaches release-please; it bumps each module
+        directory that the pull request touches. In per-section mode the change stays active on main
         between PRs."
       # Flow: the build. A request in words loads the build command.
       - "The `/idea-to-code:build` command builds the change with the

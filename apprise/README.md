@@ -7,7 +7,7 @@ Telegram, and so on.
 Image pinned to `v1.5.4` by digest.
 
 > This is the OPM **v2-line** authoring of the module (`opmodel.dev/modules/apprise` at
-> path major v2, core v2 + catalog v2). It renders the same workload as the v1-train
+> path major v3, core v1 + catalog v4). It renders the same workload as the v1-train
 > module — verified by diffing the rendered component spec.
 
 > This wraps `caronc/apprise-api`, the REST service — not the Apprise Python library of
