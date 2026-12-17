@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/open-platform-model/modules/compare/modules/web_app/v1.0.6...modules/web_app/v1.1.0) (2026-12-17)
+
+
+### Features
+
+* **web_app:** build on core 1.2.0 ([#85](https://github.com/open-platform-model/modules/issues/85)) ([8d635f9](https://github.com/open-platform-model/modules/commit/8d635f9c18b032895194b151cf64af25437f3114))
+
 ## [1.0.6](https://github.com/open-platform-model/modules/compare/modules/web_app/v1.0.5...modules/web_app/v1.0.6) (2026-12-11)
 
 
