@@ -81,3 +81,38 @@ new branch, so its boxes stay open and the change is not archived here.
 - No doc changed. The docs pass found no false sentence under `web_app/`. The sentences of
   `AGENTS.md`, `README.md`, `openspec/config.yaml` and `references/branches-and-versioning.md`
   that name core at major 2 stay until section 2, as the design says.
+
+## Fix round
+
+Base: main (diffs against `origin/main`, as in the build)
+
+The first verify pass had one finding, and no question went to the owner.
+
+- F1, from the code review, written standard `GLOSSARY.md`. Route: Fix. Outcome: fixed in
+  `5d2fd2d` chore(openspec): use the glossary words in build-on-core-1.
+  - The plan text used "an operator of a module" for the End-user (`proposal.md` lines 125,
+    141 and 143), and "the old generation" for a line or a train (`proposal.md` line 39,
+    `design.md` line 93). Both words are under Avoid in the glossary.
+  - The writer wrote "End-user", "the v1 line" (`proposal.md` line 39) and "the v1 train"
+    (`design.md` line 93). It fixed the same breach at two more places, where "consumer" stood
+    for the person who takes a published module (`design.md` lines 30 and 292).
+  - Kept on purpose: the sentence that the plan gives for `GLOSSARY.md` ("The name of a line is
+    the generation of the module form, ..."), because it is the owner's answer word for word;
+    the name "the consumer check" and its evidence path, because the OpenSpec config's form for
+    the Delivery line uses that word; and the files that the ledger tool writes.
+- Leads of the first pass: the catalog major 2 in the header of `web_app/module.cue` and in two
+  other module READMEs; the merge-commit sentences of `openspec/config.yaml`; the rule of the
+  constitution that pins move only by `task deps:update`, against the reference that allows
+  `cue mod get` for a move across a major; "generation" and "consumer" in the planned glossary
+  sentence and in the name of the check; the commit-type note in task 1.7; duplicated render
+  logic in the two evidence scripts; the one unreproduced failure of `openspec:check`; the
+  merge commit of `origin/main` with git's default title. Also "a new user of the opm CLI" in
+  `proposal.md` line 139 ("user" is under Avoid for End-user), which the writer left.
+- Writer assumptions: "the v1 train" fits `design.md` line 93, because the sentence is about a
+  published release; "the v1 line" fits `proposal.md` line 39, because a branch builds a line.
+- Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+- Check command: task check:commit, exit 0
+
+### Answers
+
+None.
