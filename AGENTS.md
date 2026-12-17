@@ -39,10 +39,10 @@ every tool to special-case per-module CUE binaries and made "publish all changed
 
 ## Repository rules
 
-- Module versions are stable SemVer. A module
-  break (a removed or renamed `#config` field, a changed default an operator relies on, a rendered
-  object that changes kind or name) is `feat!`. It is a new version major, and also a new path
-  major, because the major of the version must agree with the major of the module path.
+- Module versions are stable SemVer. A module break (a removed or renamed `#config` field, a
+  changed default an operator relies on, a rendered object that changes kind or name) is `feat!`.
+  It is a new version major, and also a new path major, because the major of the version must
+  agree with the major of the module path.
 - `identity/identity.cue` is written only by `opm module version set`. Never hand-write it.
 - A `task deps:update` that crosses a core release with a `BREAKING CHANGE:` note is not a routine
   `fix(deps)`. Patch versions are immutable on GHCR, so a break shipped as `fix(deps)` cannot be
