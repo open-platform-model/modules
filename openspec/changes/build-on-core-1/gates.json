@@ -12,5 +12,14 @@
       }
     ],
     "datetime": "2026-12-17T10:28:44Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["fix-round", "open-finding"],
+    "reason": "This record is the result gate of section 1, web_app. Verify needed two fix rounds, both text only: words of the plan prose that the glossary lists under Avoid. Leads stand in the build report, among them one failure of the repo check that did not come back. The owner saw the result of the section and approved it.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-17T11:15:08Z"
   }
 }
