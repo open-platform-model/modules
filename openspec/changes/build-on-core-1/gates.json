@@ -18,8 +18,17 @@
     "source": "criteria",
     "criteria": ["fix-round", "open-finding"],
     "reason": "This record is the result gate of section 1, web_app. Verify needed two fix rounds, both text only: words of the plan prose that the glossary lists under Avoid. Leads stand in the build report, among them one failure of the repo check that did not come back. The owner saw the result of the section and approved it.",
-    "result": "approve",
-    "comments": [],
+    "result": "approve-with-changes",
+    "comments": [
+      {
+        "comment": "Section 2 also corrects two sentences of the OpenSpec config that are not true: pull requests land as merge commits, and pins move only by the workspace task.",
+        "change": "design.md, The texts of the repo: the two corrections with their words. Task 2.6 gives each place of that section its words."
+      },
+      {
+        "comment": "No comment of the owner: a fact measured after the release of web_app 1.1.0. A rendered object carries the module version in a label, so the output of a new release never equals the old one byte for byte.",
+        "change": "design.md, the consumer check and the read after the last release: the outputs are compared with the lines of that label left out."
+      }
+    ],
     "datetime": "2026-12-17T11:15:08Z"
   }
 }
