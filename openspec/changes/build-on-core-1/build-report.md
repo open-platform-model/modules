@@ -116,3 +116,34 @@ The first verify pass had one finding, and no question went to the owner.
 ### Answers
 
 None.
+
+## Fix round
+
+Base: main (diffs against `origin/main`, as in the build)
+
+This is one extra round for text only, by the owner's standing answer of 2026-12-12 for every
+V1 change: "Is a second fix round allowed without asking, when all that is left is wrong text?"
+"Yes". The second verify pass held one finding, and it was about the prose of the change folder.
+No question went to the owner.
+
+- F1, from the code review of the second pass, written standard `GLOSSARY.md` (term End-user,
+  "user" under Avoid). Route: Fix. Outcome: fixed in `b9914a1` chore(openspec): name the
+  end-user in build-on-core-1.
+  - `design.md` line 68: "A user of a module" became "An End-user of a module".
+  - `design.md` line 249: "A user on a CLI of the core 2 line" became "An End-user on a CLI of
+    the core 2 line".
+  - `design.md` line 293, the seam row: "A user on tools of the core 2 line" and "such a user"
+    became "An End-user ..." and "such an End-user".
+  - `proposal.md` line 133: "A user of such a CLI" became "An End-user on such a CLI".
+  - `proposal.md` line 139: "As a new user of the opm CLI" became "As an End-user new to the opm
+    CLI".
+  - Kept on purpose: the heading `## User stories`, the name of a section of the OpenSpec form;
+    and the ledger files, which the ledger tool writes and which hold the owner's words.
+- Writer assumption: the person of the story on `proposal.md` line 139 renders a published
+  module, so the person is an End-user and not a Module author.
+- Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+- Check command: task check:commit, exit 0
+
+### Answers
+
+None.
