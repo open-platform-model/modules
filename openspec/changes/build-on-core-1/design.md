@@ -159,7 +159,7 @@ names the line after the move.
   (1.2.0 or later), `opmodel.dev/catalogs/opm@v4`", and the status reads "stay stable SemVer"
   without "on the beta core".
 - One new paragraph after the table: "A module on `main` builds on core major 1 from the
-  release whose changelog entry reads `build on core 1.2.0`. Such a release needs tools on core
+  release whose changelog entry names core 1.2.0. Such a release needs tools on core
   major 1: the opm CLI 1.0.0-beta.15 or later, and in a cluster the controller 1.0.0-beta.11
   or later with a Platform on `opmodel.dev/catalogs/opm` 4.9.0 or later. An instance package
   that takes it pins the catalog 4.9.0 or later and imports core at major 1. An older opm CLI
