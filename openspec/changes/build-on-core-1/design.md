@@ -65,7 +65,7 @@ import line is changed.
 
 ### What a commit body can carry
 
-**Context**: A user of a module must learn that the new minor needs tools on core major 1.
+**Context**: An End-user of a module must learn that the new minor needs tools on core major 1.
 
 **Explored**: The merge settings of the repo on the host, `release-please-config.json`, and
 the changelogs of the modules.
@@ -246,7 +246,7 @@ trial showed it on the published `web_app` 1.0.6.
 
 ## Risks / Trade-offs
 
-- [A user on a CLI of the core 2 line floats onto the new minor and gets `import failed` with
+- [An End-user on a CLI of the core 2 line floats onto the new minor and gets `import failed` with
   no cause] -> Accepted by the owner with the choice of a minor. `README.md` names the tools
   that the new minor needs.
 - [The release tool proposes another version than the table of the proposal] -> The release
@@ -290,7 +290,7 @@ Settled at Architecture design.
 | The text that names the core line | A search of the tree for `core@v2`, `core v2`, `prerelease core` and `beta core`, with a written list of the places that stay | A live sentence that still names core at major 2 or a prerelease core as the base of the fleet | A sentence that is wrong in other words | None |
 | What GitHub releases and publishes | Not proven by a test | Nothing | That the release pull request proposes the next minor of each touched module and of no other, and that the publish job pushes it: no check of the repo can start the release tool or the publish job. The release pull request shows each version before anything is published. | GitHub Actions and the release tool, seen only after a merge |
 | What an End-user gets from the registry | Not proven by a test | Nothing | That the released CLI takes the new minor with no version named and renders it: an End-user reads the published module, and nothing is published before the merge. The consumer check runs on `web_app` 1.1.0 before section 2, and the read of the fleet runs after the last release. | The registry and the released CLI, seen only in those two runs |
-| A user on tools of the core 2 line | Not proven by a test | Nothing | That such a user gets a clear error: a CLI of the core 2 line stops on a moved module with `import failed`. The trial measured it, and the road accepts it. | None |
+| An End-user on tools of the core 2 line | Not proven by a test | Nothing | That such an End-user gets a clear error: a CLI of the core 2 line stops on a moved module with `import failed`. The trial measured it, and the road accepts it. | None |
 
 No behaviour of this change holds a critical mark in the ledger: a mark stands on a
 requirement of a spec, and this repo has no specs. Two behaviours are a public contract all

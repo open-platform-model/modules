@@ -130,13 +130,13 @@ What an End-user of a module has to do:
 - An instance package that takes the new minor pins that minor and the catalog 4.9.0 or later,
   and imports core at major 1.
 - A CLI of the core 2 line (1.0.0-beta.14 and older) cannot render the new minor. It stops with
-  `import failed` and does not name the cause. A user of such a CLI who floats inside a major
+  `import failed` and does not name the cause. An End-user on such a CLI who floats inside a major
   meets this. Those tools are betas, and a cluster names an exact version. The owner accepted
   this cost when the owner chose a minor.
 
 ## User stories
 
-- As a new user of the opm CLI, I want the first steps of its README to pass on `web_app` with
+- As an End-user new to the opm CLI, I want the first steps of its README to pass on `web_app` with
   the released CLI, so that I can render a published module on my first try.
 - As an End-user of a module, I want the new minor to render the same objects from the same
   config, so that taking it changes nothing in my cluster.
