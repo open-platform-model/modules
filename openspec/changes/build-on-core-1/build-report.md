@@ -147,3 +147,93 @@ No question went to the owner.
 ### Answers
 
 None.
+
+# Build report: build-on-core-1, section 2
+
+Base: main
+
+The default branch is `main`. The local `main` stands behind the remote, so every diff of this
+section compares with `origin/main` at `58e9623`, the base commit of the section, which holds
+section 1 (open-platform-model/modules#85) and the release of `web_app` 1.1.0. The branch
+`build-on-core-1-section-2` was made from it, with one plan commit `56ffde9`. The repo has no
+specs, so the build ran with no test writer, no tests commit and no test lock.
+
+This run resumed the build at slice S2, step (a). Section 1 and its commits are on `main`, and
+its report stands above. This section does not hold the assumptions, bugs and failed checks of
+the run of section 1.
+
+## Slices
+
+- S2, the other ten modules build on core 1.2.0, and the texts say so: `84c5dfb`
+  feat(deps): build the modules on core 1.2.0
+  - The import line of core and the two pins of `apprise`, `cert_manager`, `gotify`,
+    `istio_ambient`, `k8up`, `linstor`, `metallb`, `metric_server`, `ntfy` and `seafile`. The
+    pins moved by `cue mod get` and `cue mod tidy` in each module, not by hand.
+  - The sentences of the table "The text of the modules" in 8 module READMEs and 3 header
+    comments.
+  - `AGENTS.md`, `README.md`, `GLOSSARY.md`, `openspec/config.yaml` and
+    `references/branches-and-versioning.md`, as "The texts of the repo" and "Durable decisions"
+    give them. In `openspec/config.yaml`, the merge-commit sentence is corrected in the apply
+    guidance and in Principle VI.
+  - The record of the consumer check, `evidence/02-consumer-check/README.md`.
+
+## Checks of the slice
+
+- The consumer check: the four commands exit 0, the CLI (v1.0.0-beta.17) reports `web_app` at
+  1.1.0, the package pins core 1.2.0, the catalog 4.9.0 and `web_app` 1.1.0, and the output
+  equals the output of 1.0.6 by beta.14 with the label lines of the module version left out.
+- `opm module vet ./<name>` with the opm CLI v1.0.0-beta.17: exit 0 for each of the ten.
+- The render comparison, base tree `git archive 58e9623`, opm v1.0.0-beta.14 before and
+  v1.0.0-beta.17 after: `equal` for the ten modules and for `istio_ambient.values-full`,
+  exit 0. The code writer ran it, and the session ran it again with the same rows.
+- The text search of `design.md` prints one line, the Mentions rule of `AGENTS.md`.
+- Each of the ten module files holds exactly one key of `opmodel.dev/core`, and the changed
+  lines of each are the same as in `apprise/cue.mod/module.cue`.
+- `git diff --name-only 58e9623 -- web_app .github` prints nothing.
+- `task check`: exit 0. `task check:commit`: exit 0, before the code commit.
+- `opm module publish ./<name> --dry-run` with v1.0.0-beta.17: exit 2 with one refusal for each
+  of the ten, the version that the registry already holds.
+
+## Assumptions of the writers
+
+- Code writer: "path major v3" in the three header comments and READMEs follows the design
+  table, checked against `ModulePath` in each `identity/identity.cue`.
+- Code writer: the new paragraph of `README.md` stands on one line, as the table row above it.
+- Docs writer: the schema `openspec/schemas/module-change/schema.yaml` is a doc, because it
+  carries the same pin rule as `openspec/config.yaml`, which the change corrected.
+
+## Bugs, fix slices and leads
+
+- Bugs fixed: none. Bugs left: none. Fix slices: none.
+- Lead: `cert_manager/README.md` line 4 and `k8up/README.md` line 4 name the catalog as
+  `opmodel.dev/catalogs/opm@v2`, and `web_app/module.cue` line 5 too. The plan edits none of
+  these sentences.
+- Lead: `README.md` names "enhancements 0010/0011" with no reason in words. It predates this
+  change.
+
+## Disputed tests, guard tests, base and checkout failures
+
+- Disputed tests: none. Guard tests: none (no tests in this repo).
+- Base failures: none. Checkout failures: none. Every command ran as written.
+- Failed checks: none.
+
+## Stops
+
+- One resume: this run started at slice S2, step (a), after section 1 merged and `web_app`
+  1.1.0 was released, as the plan says.
+
+## Rules
+
+- Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+- Check command: task check:commit, exit 0
+
+## Docs
+
+- `b38bfe9` docs: name the move across a major in the task rules
+  - `openspec/schemas/module-change/schema.yaml`: the rule on a dependency bump gains the
+    sentence on a move across a major, as `openspec/config.yaml` has it.
+  - `AGENTS.md`: the first point of the repository rules is wrapped again, with the same
+    words, after the code commit shortened its first line.
+  - The session took out one point that the docs writer first added to `AGENTS.md`, on a move
+    across a major: no sentence of `AGENTS.md` was false without it, and the rule has its home
+    in `references/branches-and-versioning.md`.
