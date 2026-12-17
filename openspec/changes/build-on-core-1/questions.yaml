@@ -1,0 +1,1003 @@
+idea: "The 11 public modules build on core 1.2.0 and the catalog 4.9.0: web_app first with its own release, a consumer check from the registry, then the other ten in one pull request"
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "The host allows only squash merges in this repo, so the pull request of a section reaches main as one commit that carries the pull request title; the sentence of the OpenSpec config on merge commits is out of date"
+    mark: true
+    source: "the repo settings on the host, read with the GitHub API on 2026-12-17 at the build: squash is the only merge method, the squash title is the pull request title and the squash message is blank; openspec/config.yaml:241 still says merge commits"
+    read_at: "183bfc0"
+  - id: "c2"
+    claim: "The release tool config holds one package for each module folder and no package for the repo root, so a feat commit bumps exactly the modules whose folders it touches"
+    mark: true
+    source: "release-please-config.json:7"
+    read_at: "b9c0de3"
+  - id: "c3"
+    claim: "4.9.0 is the newest release of the catalog on its 4.x line"
+    mark: true
+    source: "the release list of the catalog repo on the host, read on 2026-12-17 at the build: opm-v4.9.0 of 2026-12-13 is the latest"
+    read_at: "183bfc0"
+  - id: "c4"
+    claim: "With the cli 1.0.0-beta.17 the release steps of the repo work on a moved module: the version set command writes the identity file, and the publish dry run has no refusal but the version that is already published"
+    mark: true
+    source: "evidence/01-moved-fleet-trial"
+    read_at: "b9c0de3"
+  - id: "c5"
+    claim: "After web_app 1.1.0 is published, the released cli resolves opmodel.dev/modules/web_app with no version named to path major 1 at 1.1.0"
+    mark: true
+    source: "the source of the cli at its tag v1.0.0-beta.17, internal/modref/resolve.go, read again at the build: resolveHighestCompatible walks the majors from the highest down and takes the newest release of the first major whose module file lists core at the major of the cli; read, not run against a published 1.1.0"
+    read_at: "183bfc0"
+  - id: "c6"
+    claim: "The check command of the repo passes on a tree where web_app is on core major 1 and the other ten modules are on core major 2"
+    mark: true
+    source: "evidence/01-moved-fleet-trial"
+    read_at: "b9c0de3"
+  - id: "c7"
+    claim: "The text that names core major 2 as the base of the fleet stands only in the repo guide, the README, the OpenSpec config, module READMEs and header comments of module.cue files"
+    mark: false
+    source: "a search of the tree at the build: references/branches-and-versioning.md:23 and :25 and AGENTS.md:42 name the core line too; README.md:13 and openspec/config.yaml:21 as guessed"
+    read_at: "183bfc0"
+  - id: "c8"
+    claim: "No open pull request of the repo touches a file that this change moves"
+    mark: true
+    source: "the open pull requests of the repo on the host, read on 2026-12-17 at the build: besides this change's own pull request 85, two are open, and each changes only .github/workflows/release.yml"
+    read_at: "183bfc0"
+critical: []
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:06:46Z"
+    question: "Does a moved module get a new minor or a new major?"
+    background: "The move changes the core major that a module builds on, from 2 to 1, and its catalog pin. The rendered objects and the config of every module stay equal. The rule of the repo makes a break a new path major."
+    options:
+      a: "A new minor of each module"
+      b: "A new major of each module, with a new module path"
+    pros:
+      a: "The module path stays, and no instance must change its import of the module"
+      b: "A user on tools of the core 2 line never floats onto a release that those tools cannot render"
+    cons:
+      a: "A user on a cli of the core 2 line who floats inside a major takes the new minor and fails"
+      b: "Eleven new paths for a change that alters no object and no config field"
+    recommended: "a"
+    reason: "No config field, no default and no rendered object changes, so the rule of the repo names no break."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The release pull request of each section proposes the next minor of each touched module"
+    answer:
+      choice: "a"
+      text: null
+      why: "Decided on 2026-12-12 for the road to 1.0.0: each module gets a new minor, not a new major."
+      by: "owner"
+      rule: null
+      at: "2026-12-17T10:06:46Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:06:46Z"
+    question: "After web_app, how do the other ten modules move?"
+    background: "web_app moves first, alone, and its release is checked from the registry. The other ten modules are the same two-file move."
+    options:
+      a: "One pull request, one release with ten minors"
+      b: "One pull request and one release for each module"
+    pros:
+      a: "One review and one release for ten equal moves"
+      b: "A fault in one module stops only that module"
+    cons:
+      a: "One module that fails its checks holds up the other nine"
+      b: "Ten pull requests and ten releases for a move that was measured equal for all"
+    recommended: "a"
+    reason: "The move was measured on all ten with equal output."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "Section 2 is one commit over ten module folders, and its release pull request holds ten minors"
+    answer:
+      choice: "a"
+      text: null
+      why: "recommendation: The move was measured on all ten with equal output."
+      by: "owner"
+      rule: null
+      at: "2026-12-17T10:06:46Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:06:46Z"
+    question: "What is the one-consumer check of web_app?"
+    background: "After web_app 1.1.0 is published, one consumer must take it before the other ten move. The first steps of the cli README name web_app, and they fail today."
+    options:
+      a: "The first steps of the cli README, from the registry, with no cluster"
+      b: "Those steps, and a deploy of web_app on a throwaway cluster with the released controller"
+    pros:
+      a: "It fails today, so a pass proves the release; it needs no cluster"
+      b: "It also proves the controller on the moved module"
+    cons:
+      a: "It does not show the module under the controller"
+      b: "A cluster for a module whose rendered objects are equal"
+    recommended: "a"
+    reason: "The steps fail today for the reason that the move removes."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The four commands exit 0, and the build of the instance prints the same two objects as the base"
+    answer:
+      choice: "a"
+      text: null
+      why: "recommendation: The steps fail today for the reason that the move removes."
+      by: "owner"
+      rule: null
+      at: "2026-12-17T10:06:46Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:07:04Z"
+    question: "Which releases of core and of the catalog do the modules pin?"
+    options:
+      a: "Core 1.2.0 and the catalog 4.9.0, the releases that the trial measured"
+      b: "Whatever is newest when the build runs"
+    cons:
+      b: "A release that the trial did not measure would land with no render comparison of its own behind the plan"
+    recommended: "a"
+    reason: "4.9.0 is the newest release of the catalog on its 4.x line, and core 1.2.0 is the release that the tools build on. The trial rendered every module on this pair with equal output. The commands name both versions, so a newer release at build time changes nothing by itself."
+    predicted_answer: null
+    predicted_outcome: "Each moved module file lists opmodel.dev/core at major 1 with v1.2.0 and the catalog with v4.9.0, and no entry of core at major 2"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:04Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-17T10:07:04Z"
+    question: "Where does a user of a module read what the new minor needs?"
+    options:
+      a: "The title of each section names core 1.2.0, so the changelog line of each module says it; the README of the repo says once which tools a module on core major 1 needs"
+      b: "A message given at merge time, so that the commit on main has a body"
+      c: "A new note in each module folder"
+    cons:
+      b: "The release tool prints only the title line into the changelog, and a body line of a wrong shape makes it drop the commit"
+      c: "Eleven copies of one sentence, and web_app has no README or notes file to hold it"
+    recommended: "a"
+    reason: "The repo squashes with a blank message, so no commit body reaches main, and the changelog of a module holds the title of the commit and nothing else. The road's design placed the note in the commit body; that place does not exist in this repo."
+    predicted_answer: null
+    predicted_outcome: "The changelog entry of each new minor reads 'build on core 1.2.0', and README.md names the opm cli 1.0.0-beta.15 and the controller 1.0.0-beta.11 as the first tools on core major 1"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A user who reads only the changelog of one module sees 'build on core 1.2.0' and no tool version, and may not open the README of the repo."
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:07:04Z"
+    question: "Which text does the change correct?"
+    options:
+      a: "Each sentence that says the fleet or a module builds on core major 2 or on a prerelease core; an edited sentence is made true as a whole, so a wrong path major or catalog major in the same sentence is corrected too"
+      b: "Only the words that name core major 2, with every other word of the sentence left as it is"
+      c: "A rewrite of the module READMEs"
+    cons:
+      b: "Three module READMEs and four header comments would keep a wrong path major or catalog major in the sentence that the change edits"
+      c: "The road corrects only what the move makes false; a rewrite is other work"
+    recommended: "a"
+    reason: "The road's design says: only the lines that became false. A sentence that the change touches and leaves half wrong is a finding of the next reader."
+    predicted_answer: null
+    predicted_outcome: "A search of the tree for core at major 2 finds only the changelogs, the change folders and the Mentions rule of the guide"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The owner may want the smallest diff, with only the words on core changed, and take a corrected path major or catalog major in the same sentence as unasked work."
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "replaced"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-17T10:07:04Z"
+    question: "What do the texts call the line of main after the move?"
+    options:
+      a: "The name stays 'the OPM v2 line', and the guide says in one sentence that the name is the generation of the module form, and that the line builds on core major 1"
+      b: "A new name for the line in every text and in the glossary"
+    cons:
+      b: "A rename touches the glossary, the branch table, every module README and the name of the v1 branch beside it, which is more than the move asks for"
+    recommended: "a"
+    reason: "This is an assumption: no answer of the owner names the line, and only the owner can rename it. The plan keeps the name, so that the text diff stays small, and the plan gate shows the question."
+    predicted_answer: null
+    predicted_outcome: "The words 'OPM v2 line' stay in the guide, the README, the glossary and the module READMEs; the row of main in both branch tables names opmodel.dev/core at major 1"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A reader of 'the OPM v2 line' beside an import of core at major 1 may take the name for the core major, and only the owner can say whether the line gets a new name."
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:07:04Z"
+    question: "What stays out of the change?"
+    options:
+      a: "The cli version that the workflows install, the render step in CI, the old generation on the v1 branch, the two folders that hold only a design text, the unarchived changes of other work, and the sentence of the OpenSpec config on merge commits"
+    cons: null
+    recommended: "a"
+    reason: "The owner decided the first three for the road: another pull request moves the cli of CI, the render step comes after the moves as its own pull request, and the v1 branch is not moved. The other three are not made false by this move."
+    predicted_answer: null
+    predicted_outcome: "The diff of both sections holds no file under .github, no file of cdi or snapshot_controller and no other change folder"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:04Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "What are the parts of the change?"
+    options:
+      a: "The moved module (one import line and the module file of each module); the rendered objects of each module; the publish gates; the text that names the core line; what GitHub releases and publishes; what a consumer gets from the registry; a user on tools of the core 2 line"
+    cons: null
+    recommended: "a"
+    reason: "The move of a module is two files. Everything else is what must stay equal, or what follows the merge."
+    predicted_answer: null
+    predicted_outcome: "The seam map of the design holds seven rows with these names"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q2"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "How is the change delivered?"
+    options:
+      a: "One change with two sections, each in a pull request of its own: web_app, then the other ten; the plan and section 1 ride the first pull request, and the change stays active on main until the second one archives it"
+      b: "Two changes, one for web_app and one for the other ten"
+      c: "One pull request with both sections"
+    cons:
+      b: "Two plans and two archives for one decision and one measured move"
+      c: "The consumer check needs the published web_app 1.1.0 before the other ten move, and one pull request publishes all eleven at once"
+    recommended: "a"
+    reason: "The OpenSpec config of the repo allows one pull request per section when a consumer must pick up a published version in the middle of the change. That is the case: the consumer check reads web_app 1.1.0 from the registry between the sections."
+    predicted_answer: null
+    predicted_outcome: "The proposal holds the line 'Delivery: one PR per section', and the first release pull request holds web_app 1.1.0 alone"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "Where does the read of the whole fleet after the last release stand?"
+    options:
+      a: "Outside the commits of the change: the session that runs the road makes it after the ten minors are published, with the commands that the design gives, and records it with the road; the archive rides the pull request of section 2"
+      b: "A third section with a third pull request, which holds the record of the read and the archive"
+    cons:
+      b: "A third pull request that changes no module, and the fleet stays in an active change after its last release"
+    recommended: "a"
+    reason: "The read needs the published minors, and they exist only after the pull request of section 2 and its release pull request have merged. The archive commit rides the implementing pull request by the rule of the repo, so the read cannot stand before it."
+    predicted_answer: null
+    predicted_outcome: "The change has two sections, and the design holds the commands of the read under its own heading"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "With the read outside the change, the archived change holds no record that the ten published minors resolve and render from the registry."
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "Test seam of the moved module: where is a moved module checked?"
+    options:
+      a: "The check command of the repo, task check:commit, and opm module vet in the module folder with the released cli on core 1"
+    cons: null
+    recommended: "a"
+    reason: "The repo has no tests. Its check command formats and vets every module against the registry, and the cli loads the module as the kernel does. The repo checks a module at no other seam."
+    predicted_answer: null
+    predicted_outcome: "task check:commit exits 0 on the moved tree and on the tree with only web_app moved"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "Test seam of the rendered objects: where is it shown that a module renders the same objects?"
+    options:
+      a: "The render comparison: the module at the base commit rendered with the last cli on core 2, the moved module rendered with the released cli on core 1, compared byte for byte"
+      b: "A reading of the diff alone"
+    cons:
+      b: "A pin move changes the catalog under every transformer, and no reading of two files shows what the transformers print"
+    recommended: "a"
+    reason: "The promise of a minor is that no object changes. Only the two renders show it."
+    predicted_answer: null
+    predicted_outcome: "The comparison prints 'equal' for each moved module, and for both value sets of istio_ambient"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "Test seam of the publish gates: where are the gates of a publish checked?"
+    options:
+      a: "opm module publish with --dry-run for each touched module, with the cli that the workflows install"
+    cons: null
+    recommended: "a"
+    reason: "It is the step that CI runs on every pull request and the gate of each task section by the rule of the repo."
+    predicted_answer: null
+    predicted_outcome: "The dry run has one refusal for each module, the version that the registry already holds, and no other"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-17T10:07:23Z"
+    question: "Test seam of the text: where is it shown that no text names core major 2 as the base of the fleet?"
+    options:
+      a: "A search of the tree for core at major 2, with a written list of the places that stay"
+    cons: null
+    recommended: "a"
+    reason: "A text has no other check in this repo. The search finds a sentence that names the path, and it misses a sentence that is wrong in other words."
+    predicted_answer: null
+    predicted_outcome: "After section 2 the search prints only the Mentions rule of the guide"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:23Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:07:42Z"
+    question: "Test seam of what GitHub releases and publishes: can a check of the repo show the release?"
+    options:
+      a: "Not proven by a test: the release pull request shows the proposed versions, and the publish job shows what it pushed"
+    cons: null
+    recommended: "a"
+    reason: "No check of the repo can start the release tool or the publish job. The trial ran the two steps that the workflow runs on a moved module, the version set and the publish dry run at the new version, and both passed."
+    predicted_answer: null
+    predicted_outcome: "The release pull request after section 1 lists web_app 1.1.0 alone, and the one after section 2 lists ten minors"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:42Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-17T10:07:42Z"
+    question: "Test seam of what a consumer gets from the registry: can a check of the repo show it?"
+    options:
+      a: "Not proven by a test: the session that runs the road runs the consumer check after web_app 1.1.0 is published, and the read of the fleet after the ten minors are published"
+    cons: null
+    recommended: "a"
+    reason: "A consumer reads the published module, and nothing is published before the merge. The source of the cli says that it takes the newest release of the highest major whose module file lists core at the major of the cli; that was read, not run."
+    predicted_answer: null
+    predicted_outcome: "The consumer check is the first task of section 2, and its output is a file in the evidence of the change"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:42Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-17T10:07:42Z"
+    question: "Test seam of a user on tools of the core 2 line: is that user checked?"
+    options:
+      a: "Not proven by a test: a cli of the core 2 line fails on a moved module with an error that does not name the cause, and the road accepts it"
+    cons: null
+    recommended: "a"
+    reason: "The trial measured it: the cli 1.0.0-beta.14 stops on a moved module with 'import failed'. Those tools are betas, a cluster names an exact version, and the owner chose a minor with this cost known."
+    predicted_answer: null
+    predicted_outcome: "none"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:42Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q19"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-17T10:07:42Z"
+    question: "Gap check: which seam catches that each module gets a new minor and no other bump?"
+    options:
+      a: "No seam of the repo: it is not proven by a test. The commit type feat makes the release tool propose a minor, and section 2 changes no file under web_app, so web_app gets no second bump; the release pull request shows the result before anything is published"
+    cons: null
+    recommended: "a"
+    reason: "The version is decided by the release tool on GitHub from the title of the squashed commit and the folders it touches. A check of the diff shows the type and the folders, and nothing in the repo runs the release tool."
+    predicted_answer: null
+    predicted_outcome: "git diff --name-only of section 2 against its base lists no path under web_app"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:07:42Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q20"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:09:18Z"
+    question: "Which commands move the pins of a module across the core major?"
+    options:
+      a: "In the module folder, after the import line is changed: cue mod get with the two versions, then cue mod tidy; never a hand edit of the module file, and never the pin task of the workspace"
+    cons: null
+    recommended: "a"
+    reason: "The reference of the repo says that a bump across a major is cue mod get of the new major and then cue mod tidy in each module, and that this is the same pin writer that the workspace task wraps. The trial showed that the workspace task alone, with the import line untouched, leaves both core majors in the module file."
+    predicted_answer: null
+    predicted_outcome: "Each moved module file holds exactly one entry for opmodel.dev/core"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "references/branches-and-versioning.md"
+      at: "2026-12-17T10:09:18Z"
+    thoughts: null
+    evidence: "evidence/01-moved-fleet-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q21"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q13"
+    replaces: null
+    asked: "2026-12-17T10:09:19Z"
+    question: "Is the render comparison a file of the repo?"
+    options:
+      a: "No: its commands stand in the design, and the script that ran them in the trial stands in the evidence of the change"
+      b: "A script and a task of the repo"
+    cons:
+      b: "The road adds a render step to CI after the moves, as its own pull request; a second script for the same job would land first and then be replaced"
+    recommended: "a"
+    reason: "The comparison is a check of this move, before against after. After the move there is no before to compare with."
+    predicted_answer: null
+    predicted_outcome: "The diff of both sections adds no file outside the module folders, the texts and the change folder"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:19Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The verify run must fetch two released builds of the cli and run a script from the evidence folder, which is more hand work than a task of the repo."
+    observed: null
+  - id: "q22"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q4"
+    replaces: null
+    asked: "2026-12-17T10:09:19Z"
+    question: "Which library versions change?"
+    options:
+      a: "In each module: opmodel.dev/core from v2.0.0-beta.4 at major 2 to v1.2.0 at major 1, and opmodel.dev/catalogs/opm at major 4 from v4.6.0 to v4.9.0; the pin of cue.dev/x/k8s.io stays"
+    cons: null
+    recommended: "a"
+    reason: "These are the two pins that the move names. Both are modules of the org's own registry, which the library check does not read."
+    predicted_answer: null
+    predicted_outcome: "The Libraries section of the design holds these two lines, each with the words that it was not checked"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:19Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q23"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-17T10:09:19Z"
+    question: "What does the build do when the start state of a section does not hold?"
+    options:
+      a: "It stops and reports: section 1 when the workflows still install a cli of the core 2 line, section 2 when web_app 1.1.0 is not published or the consumer check fails"
+    cons: null
+    recommended: "a"
+    reason: "Each section rests on something that another pull request or a release delivers. A section that goes on without it lands a module that CI or a consumer cannot take."
+    predicted_answer: null
+    predicted_outcome: "The first task of each section is a check of its start state"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:19Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q24"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-17T10:09:20Z"
+    question: "Which titles and types do the two sections carry?"
+    options:
+      a: "feat(web_app): build on core 1.2.0, and feat(deps): build the modules on core 1.2.0"
+      b: "fix(deps) for both"
+    cons:
+      b: "fix cuts a patch, and the owner decided a minor for each module"
+    recommended: "a"
+    reason: "Only feat makes the release tool propose a minor in this repo. The guide scopes a commit to its module folder; a commit over ten folders takes the scope deps, as the last fleet-wide pin move did. Each title is the title of its pull request, because the repo squashes to the pull request title."
+    predicted_answer: null
+    predicted_outcome: "Both titles are under 72 characters, and the release pull requests propose minors"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:20Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q25"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q6"
+    replaces: null
+    asked: "2026-12-17T10:09:20Z"
+    question: "In which section does each text change?"
+    options:
+      a: "The header comment of web_app in section 1; every other text in section 2, where the last module moves; section 2 changes no file under web_app"
+      b: "Every text in section 1"
+    cons:
+      b: "The guide would say that the fleet builds on core major 1 while ten modules still build on core major 2"
+    recommended: "a"
+    reason: "A feat commit bumps every module whose folder it touches, so a text edit under web_app in section 2 would cut a second release of web_app. The texts of the repo are true again when the last module has moved."
+    predicted_answer: null
+    predicted_outcome: "git diff --name-only of section 2 against its base lists no path under web_app"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:20Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q26"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q9"
+    replaces: null
+    asked: "2026-12-17T10:09:21Z"
+    question: "Where does the rule for a later move of core across a major land?"
+    options:
+      a: "In references/branches-and-versioning.md: the core line that the fleet builds on, and the order of a move across a major (the import line first, then the pins), with the warning that the pin task alone leaves two core majors"
+    cons: null
+    recommended: "a"
+    reason: "The config says that a decision a later author needs lands in a reference file before the change is archived, and that the design declares it under Durable decisions. That reference holds the pin rules and the section on the core line, which the move makes false."
+    predicted_answer: null
+    predicted_outcome: "The section Durable decisions of the design names references/branches-and-versioning.md, and task openspec:check passes"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "openspec/config.yaml"
+      at: "2026-12-17T10:09:21Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q27"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q10"
+    replaces: null
+    asked: "2026-12-17T10:09:36Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "Two slices, one for each section: S1 moves web_app alone and crosses every layer (the import line, the pins, the check command, the render comparison, the publish gates); S2 starts with the consumer check from the registry, moves the other ten modules the same way, corrects the texts and lands the rule for a later move"
+      b: "Three slices, with the texts and the rule in a slice of their own"
+    cons:
+      b: "A slice is a section and a section is a pull request here; a third one would be a pull request of text between two releases, and a docs commit under the module folders beside it gains nothing"
+    recommended: "a"
+    reason: "The owner decided the two steps: web_app alone, then the other ten in one pull request. The repo gives one commit to a section, and the tracer bullet is the smallest module."
+    predicted_answer: null
+    predicted_outcome: "tasks.md holds two sections, and each ends with the check command and the publish dry run"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:09:36Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q28"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:11:10Z"
+    question: "Does the change deliver a task line of an entry in the enhancement store opm-enhancements?"
+    options:
+      a: "No: the proposal says None"
+      b: "Yes, a task line of an entry"
+    cons:
+      b: "No entry of the store holds a task for the move of the fleet to core major 1; the road to 1.0.0 is tracked by an issue"
+    recommended: "a"
+    reason: "The move is one step of the road to 1.0.0, which the owner tracks in one issue of the org's .github repo and not as an enhancement."
+    predicted_answer: null
+    predicted_outcome: "The Enhancement section of the proposal reads None."
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:11:10Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q29"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-17T10:11:11Z"
+    question: "Which issue tracks the change?"
+    options:
+      a: "The issue of the road to 1.0.0, open-platform-model/.github#38"
+      b: "A new issue in the modules repo"
+    cons:
+      b: "The road already has one tracking issue for every repo, by the rule for work that touches several repos"
+    recommended: "a"
+    reason: "The owner tracks the whole road in that issue."
+    predicted_answer: null
+    predicted_outcome: "The proposal names open-platform-model/.github#38 as the tracking issue"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:11:11Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q30"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "q6"
+    replaces: "q7"
+    asked: "2026-12-17T10:14:00Z"
+    question: "What do the texts call the line of main after the move?"
+    background: "The texts of the repo call main the OPM v2 line. After the move that line builds on core major 1."
+    options:
+      a: "The name stays 'the OPM v2 line', and the glossary says in one sentence that the name is the generation of the module form, and that the line builds on core major 1"
+      b: "A new name for the line in every text and in the glossary"
+    pros:
+      a: "The text diff stays small, and the term keeps its one meaning"
+      b: "No reader takes the name of the line for the major of core"
+    cons:
+      a: "A reader may take the name of the line for the major of core"
+      b: "A rename touches the glossary, the branch table, every module README and the name of the v1 branch beside it, which is more than the move asks for"
+    recommended: "a"
+    reason: "This is an assumption: no answer of the owner names the line, and only the owner can rename it. The plan keeps the name, so that the text diff stays small, and the plan gate shows the question. The glossary holds the term Line, so the sentence stands there."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The words 'OPM v2 line' stay in the guide, the README, the glossary and the module READMEs; the row of main in both branch tables names opmodel.dev/core at major 1"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-17T10:14:00Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A reader of 'the OPM v2 line' beside an import of core at major 1 may take the name for the core major, and only the owner can say whether the line gets a new name."
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
