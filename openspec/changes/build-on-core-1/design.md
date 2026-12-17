@@ -27,7 +27,7 @@
 - Every module on `main` lists `opmodel.dev/core@v1` at `v1.2.0` and the catalog at `v4.9.0`,
   and no entry of core at major 2.
 - Every module renders the same objects as before, shown by two renders of each module.
-- `web_app` is published first and taken by one consumer before the other ten move.
+- `web_app` is published first and taken by one End-user before the other ten move.
 - No text of the repo says that the fleet builds on core major 2 or on a prerelease core.
 
 **Non-Goals:**
@@ -90,7 +90,7 @@ not start before it passes.
 **Rationale**: With no version, the CLI walks the majors of a module path from the highest
 down. It takes the newest release of the first major whose module file lists core at the major
 of the CLI. Today the newest release of major 1 of `web_app` lists core at major 2, so the CLI
-skips it and takes a release of the old generation. After the move the newest release of
+skips it and takes a release of the v1 train. After the move the newest release of
 major 1 lists core at major 1 alone.
 
 ## The form in files
@@ -289,7 +289,7 @@ Settled at Architecture design.
 | The publish gates | `opm module publish ./<name> --dry-run` with the opm CLI that the workflows install | A module that a gate of the publish refuses | A fault of the real push | The registry: the real GHCR, read only |
 | The text that names the core line | A search of the tree for `core@v2`, `core v2`, `prerelease core` and `beta core`, with a written list of the places that stay | A live sentence that still names core at major 2 or a prerelease core as the base of the fleet | A sentence that is wrong in other words | None |
 | What GitHub releases and publishes | Not proven by a test | Nothing | That the release pull request proposes the next minor of each touched module and of no other, and that the publish job pushes it: no check of the repo can start the release tool or the publish job. The release pull request shows each version before anything is published. | GitHub Actions and the release tool, seen only after a merge |
-| What a consumer gets from the registry | Not proven by a test | Nothing | That the released CLI takes the new minor with no version named and renders it: a consumer reads the published module, and nothing is published before the merge. The consumer check runs on `web_app` 1.1.0 before section 2, and the read of the fleet runs after the last release. | The registry and the released CLI, seen only in those two runs |
+| What an End-user gets from the registry | Not proven by a test | Nothing | That the released CLI takes the new minor with no version named and renders it: an End-user reads the published module, and nothing is published before the merge. The consumer check runs on `web_app` 1.1.0 before section 2, and the read of the fleet runs after the last release. | The registry and the released CLI, seen only in those two runs |
 | A user on tools of the core 2 line | Not proven by a test | Nothing | That such a user gets a clear error: a CLI of the core 2 line stops on a moved module with `import failed`. The trial measured it, and the road accepts it. | None |
 
 No behaviour of this change holds a critical mark in the ledger: a mark stands on a

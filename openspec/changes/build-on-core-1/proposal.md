@@ -36,7 +36,7 @@ Delivery: one PR per section (the consumer check with the released opm CLI needs
   core major 1 needs. The reference gains the order of a move of core across a major.
 
 Left out: the opm CLI version that the workflows install (another pull request moves it), a
-render step in CI (its own pull request, after the moves), the old generation on the `v1`
+render step in CI (its own pull request, after the moves), the v1 line on the `v1`
 branch, and the two folders that hold only a design text (`cdi`, `snapshot_controller`).
 
 ## Before / After
@@ -122,7 +122,7 @@ values file of `istio_ambient`. The record is `evidence/01-moved-fleet-trial/REA
 The release tool decides each version from the commit type. The table is what `feat:` gives on
 the versions of today.
 
-What an operator of a module has to do:
+What an End-user of a module has to do:
 
 - Nothing changes in the config or in the rendered objects.
 - The new minor needs tools on core major 1: the opm CLI 1.0.0-beta.15 or later, and in a
@@ -138,9 +138,9 @@ What an operator of a module has to do:
 
 - As a new user of the opm CLI, I want the first steps of its README to pass on `web_app` with
   the released CLI, so that I can render a published module on my first try.
-- As an operator of a module, I want the new minor to render the same objects from the same
+- As an End-user of a module, I want the new minor to render the same objects from the same
   config, so that taking it changes nothing in my cluster.
-- As an operator of a module, I want to read which tools a module on core major 1 needs, so that
+- As an End-user of a module, I want to read which tools a module on core major 1 needs, so that
   I move the tools and the module together.
 - As a module author, I want the order of a move of core across a major written down, so that
   the next move does not leave two core majors in one module.
