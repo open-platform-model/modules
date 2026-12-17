@@ -109,9 +109,7 @@ artifacts:
       - Each task MUST be a checkbox: `- [ ] X.Y Task description`
       - Every ## section ends green; at most about five sections
       - Order tasks by dependency (what must be done first?)
-      - A dep bump is `task deps:update` from the workspace root, never a hand edit. A move
-        across a major is `cue mod get` and `cue mod tidy` in the module after the import line
-        (see `references/branches-and-versioning.md`)
+      - A dep bump is `task deps:update` from the workspace root, never a hand edit
       - A new module includes `opm mod init`, `README.md`, and registration in
         `release-please-config.json` plus `.release-please-manifest.json`
       - Include a task that lands each durable decision from design.md in
