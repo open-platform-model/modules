@@ -237,3 +237,40 @@ the run of section 1.
   - The session took out one point that the docs writer first added to `AGENTS.md`, on a move
     across a major: no sentence of `AGENTS.md` was false without it, and the rule has its home
     in `references/branches-and-versioning.md`.
+
+## Fix round
+
+Base: main (diffs against `origin/main` at `58e9623`, as in the build)
+
+The first verify pass of section 2 had three findings. No question went to the owner.
+
+- F1, from the docs check and OpenSpec coherence (W2). Route: Fix. Outcome: fixed in `4e4c50d`
+  docs(readme): say that the changelog entry names core 1.2.0.
+  - `README.md` said that a module builds on core major 1 from "the release whose changelog
+    entry reads `build on core 1.2.0`". Only `web_app` has that entry. The ten modules of this
+    section get the title `feat(deps): build the modules on core 1.2.0`, which the plan fixes.
+  - The words are now "the release whose changelog entry names core 1.2.0", in `README.md` and
+    in the paragraph that `design.md` quotes under "The texts of the repo". This is what the
+    decision of the change says: the title of each section names core 1.2.0.
+- F2, from the verify rule on unasked work and OpenSpec coherence (W1). Route: Fix. Outcome:
+  fixed in `d659b90` chore(openspec): drop the unasked line of the task schema.
+  - The docs pass had added a sentence on a move across a major to the tasks instruction of
+    `openspec/schemas/module-change/schema.yaml`. No task or design line asks for it. The file
+    is again as it is on `origin/main`.
+- P1, from the code review: the docs commit `b38bfe9` has no scope. Route: Past commit.
+  Outcome: kept by the owner's standing answer of 2026-12-12 for every V1 change, "Is a branch
+  commit with no scope kept too?" "Yes, keep them". The record is below.
+- Leads of the first pass: "generation" in the glossary sentence that the plan gives (the
+  owner's words, kept in section 1 too); "operator" in the first repository rule of
+  `AGENTS.md`, which predates the change; the rule on a move across a major now stands in
+  `openspec/config.yaml` twice and in the reference; the scope `deps` of the code commit, which
+  the plan gives for a commit over ten module folders; the catalog at major 2 in
+  `cert_manager/README.md`, `k8up/README.md` and `web_app/module.cue`; "enhancements 0010/0011"
+  in `README.md`; the commit-type note in task 2.11.
+- Writer assumptions: none.
+- Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+- Check command: task check:commit, exit 0
+
+### Answers
+
+- Answer: past | b38bfe98b26147393da7e39be8ca8285afab6edb | keep | commit has no scope, owner's standing answer of 2026-12-12 | 2026-12-17T12:41Z
