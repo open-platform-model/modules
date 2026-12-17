@@ -2,7 +2,7 @@
 
 [LINSTOR](https://linbit.com/linstor/) block storage through the
 [Piraeus operator](https://github.com/piraeusdatastore/piraeus-operator) on the OPM v2 line
-(`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v2`; module path
+(`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/linstor@v1`). It installs the Piraeus CRDs and the StorageClasses that
 claims use to get LINSTOR volumes.
 

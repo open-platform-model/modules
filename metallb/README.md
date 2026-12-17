@@ -1,7 +1,7 @@
 # metallb
 
 MetalLB bare metal load-balancer for Kubernetes, on the OPM v2 line
-(`opmodel.dev/catalogs/opm@v2` + `opmodel.dev/core@v2`; module path
+(`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/metallb@v3`).
 
 Deploys the MetalLB controller and speaker alongside all required CRDs, cluster-wide RBAC,

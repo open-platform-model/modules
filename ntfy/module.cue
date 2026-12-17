@@ -17,15 +17,15 @@
 // material lands in the ConfigMap; the non-secret half (topic ACLs, default
 // access) is rendered into server.yml.
 //
-// OPM v2 line: path major v2 (the v1 train publishes this registry path at
-// major v1 — cross-train major separation), core@v2 identity reshape
+// OPM v2 line: path major v3 (the v1 train publishes this registry path at
+// major v1 — cross-train major separation), the core identity reshape
 // (complete modulePath with major, identity/ package, derived fqn), and the
 // version-segment catalog imports (resources/v1beta1 etc.).
 package ntfy
 
 import (
 	id "opmodel.dev/modules/ntfy/identity"
-	m "opmodel.dev/core@v2"
+	m "opmodel.dev/core@v1"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 

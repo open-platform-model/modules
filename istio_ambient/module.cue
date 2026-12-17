@@ -38,7 +38,7 @@ package istio_ambient
 
 import (
 	id "opmodel.dev/modules/istio_ambient/identity"
-	m "opmodel.dev/core@v2"
+	m "opmodel.dev/core@v1"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 

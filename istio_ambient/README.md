@@ -1,7 +1,7 @@
 # istio_ambient
 
 Istio **ambient mesh** control plane, transcribed from the official `ambient` umbrella chart onto the
-OPM v2 catalog line (`opmodel.dev/catalogs/opm@v2` + `opmodel.dev/core@v2`, module path
+OPM v2 catalog line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`, module path
 `opmodel.dev/modules/istio_ambient@v2`; the former `opm_experimental` members now live at
 `resources/v1alpha1` inside the main catalog).
 

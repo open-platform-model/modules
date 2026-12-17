@@ -1,7 +1,7 @@
 # Modules repository guide
 
 OPM module definitions, one pure-CUE module per directory, published as `opmodel.dev/modules/<name>`
-at its major. A module consumes `opmodel.dev/core@v2` and `opmodel.dev/catalogs/opm@v4`; it defines
+at its major. A module consumes `opmodel.dev/core@v1` and `opmodel.dev/catalogs/opm@v4`; it defines
 no core construct and no catalog member. This is its own git repo, a sibling of `cli/`,
 `catalog_opm/` and the others.
 
@@ -19,7 +19,7 @@ every tool to special-case per-module CUE binaries and made "publish all changed
 
 | Branch | Line | Purpose |
 | --- | --- | --- |
-| `main` | OPM v2 | CUE `v0.17.0`, `opmodel.dev/core@v2` and `opmodel.dev/catalogs/opm@v4`. Publishes on push. v2-line module work lands here. |
+| `main` | OPM v2 | CUE `v0.17.0`, `opmodel.dev/core@v1` from 1.2.0 and `opmodel.dev/catalogs/opm@v4`. Publishes on push. v2-line module work lands here. |
 | `v1` | OPM v1 | Protected live maintenance line. CUE `v0.17.0`, stable `opmodel.dev/core@v1` and `opmodel.dev/catalogs/opm@v1`. Publishes on push with checksum-driven patch bumps. Fixes for the published v1 fleet, and new v1 modules, land here. |
 | `v0_legacy` | OPM v0 | Frozen. CUE `v0.16.0`, the deprecated `opmodel.dev/opm/v1alpha1` catalog. Maintenance only; never add a module. |
 
@@ -39,7 +39,7 @@ every tool to special-case per-module CUE binaries and made "publish all changed
 
 ## Repository rules
 
-- Module versions are stable SemVer while the fleet depends on the prerelease core line. A module
+- Module versions are stable SemVer. A module
   break (a removed or renamed `#config` field, a changed default an operator relies on, a rendered
   object that changes kind or name) is `feat!`. It is a new version major, and also a new path
   major, because the major of the version must agree with the major of the module path.
