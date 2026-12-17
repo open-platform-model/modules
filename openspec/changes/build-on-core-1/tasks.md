@@ -1,12 +1,12 @@
 ## 1. web_app builds on core 1.2.0
 
-- [ ] 1.1 Check the start state: `OPM_CLI_VERSION` in `.github/workflows/ci.yml` and in `.github/workflows/release.yml` names an opm CLI of `v1.0.0-beta.15` or later. When it does not, stop and report: the pull request that moves the opm CLI of the workflows lands first
-- [ ] 1.2 `web_app/module.cue`: change the import line of core to `m "opmodel.dev/core@v1"`, and in the header comment change `core@v2 identity reshape` to `the core identity reshape`. Change no other line
-- [ ] 1.3 In `web_app/`, run `cue mod get opmodel.dev/core@v1.2.0 opmodel.dev/catalogs/opm@v4.9.0`, then `cue mod tidy`. The module file then holds `opmodel.dev/core@v1` at `v1.2.0`, the catalog at `v4.9.0`, no key of core at major 2, and no other changed line
-- [ ] 1.4 `opm module vet ./web_app` exits 0 with the opm CLI that the workflows install
-- [ ] 1.5 Run the render comparison of `design.md` for `web_app`, with the tree of the base commit of the section as the base tree. It prints `equal` with 2 objects and exits 0
-- [ ] 1.6 Show the Done when line: the text search of `design.md` prints no line under `web_app/`, and `git diff --name-only <base of the section>` lists `web_app/module.cue`, `web_app/cue.mod/module.cue` and the change folder, and no other path
-- [ ] 1.7 `task check` green; `opm module publish ./web_app --dry-run` has one refusal, the version that the registry already holds (commit type `feat(web_app)`)
+- [x] 1.1 Check the start state: `OPM_CLI_VERSION` in `.github/workflows/ci.yml` and in `.github/workflows/release.yml` names an opm CLI of `v1.0.0-beta.15` or later. When it does not, stop and report: the pull request that moves the opm CLI of the workflows lands first
+- [x] 1.2 `web_app/module.cue`: change the import line of core to `m "opmodel.dev/core@v1"`, and in the header comment change `core@v2 identity reshape` to `the core identity reshape`. Change no other line
+- [x] 1.3 In `web_app/`, run `cue mod get opmodel.dev/core@v1.2.0 opmodel.dev/catalogs/opm@v4.9.0`, then `cue mod tidy`. The module file then holds `opmodel.dev/core@v1` at `v1.2.0`, the catalog at `v4.9.0`, no key of core at major 2, and no other changed line
+- [x] 1.4 `opm module vet ./web_app` exits 0 with the opm CLI that the workflows install
+- [x] 1.5 Run the render comparison of `design.md` for `web_app`, with the tree of the base commit of the section as the base tree. It prints `equal` with 2 objects and exits 0
+- [x] 1.6 Show the Done when line: the text search of `design.md` prints no line under `web_app/`, and `git diff --name-only <base of the section>` lists `web_app/module.cue`, `web_app/cue.mod/module.cue` and the change folder, and no other path
+- [x] 1.7 `task check` green; `opm module publish ./web_app --dry-run` has one refusal, the version that the registry already holds (commit type `feat(web_app)`)
 
 ## 2. The other ten modules build on core 1.2.0, and the texts say so
 

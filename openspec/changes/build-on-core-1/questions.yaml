@@ -4,8 +4,8 @@ claims:
   - id: "c1"
     claim: "The host allows only squash merges in this repo, so the pull request of a section reaches main as one commit that carries the pull request title; the sentence of the OpenSpec config on merge commits is out of date"
     mark: true
-    source: "the repo settings on the host, read with the GitHub API on 2026-12-17: squash is the only merge method, the squash title is the pull request title and the squash message is blank; openspec/config.yaml:95 still says merge commits"
-    read_at: "b9c0de3"
+    source: "the repo settings on the host, read with the GitHub API on 2026-12-17 at the build: squash is the only merge method, the squash title is the pull request title and the squash message is blank; openspec/config.yaml:241 still says merge commits"
+    read_at: "183bfc0"
   - id: "c2"
     claim: "The release tool config holds one package for each module folder and no package for the repo root, so a feat commit bumps exactly the modules whose folders it touches"
     mark: true
@@ -14,8 +14,8 @@ claims:
   - id: "c3"
     claim: "4.9.0 is the newest release of the catalog on its 4.x line"
     mark: true
-    source: "the release list of the catalog repo on the host, read on 2026-12-17: opm-v4.9.0 of 2026-12-13 is the latest"
-    read_at: "b9c0de3"
+    source: "the release list of the catalog repo on the host, read on 2026-12-17 at the build: opm-v4.9.0 of 2026-12-13 is the latest"
+    read_at: "183bfc0"
   - id: "c4"
     claim: "With the cli 1.0.0-beta.17 the release steps of the repo work on a moved module: the version set command writes the identity file, and the publish dry run has no refusal but the version that is already published"
     mark: true
@@ -24,8 +24,8 @@ claims:
   - id: "c5"
     claim: "After web_app 1.1.0 is published, the released cli resolves opmodel.dev/modules/web_app with no version named to path major 1 at 1.1.0"
     mark: true
-    source: "the source of the cli at its release 1.0.0-beta.17, internal/modref/resolve.go: with no version it walks the majors from the highest down and takes the newest release of the first major whose module file lists core at the major of the cli; read, not run against a published 1.1.0"
-    read_at: "b9c0de3"
+    source: "the source of the cli at its tag v1.0.0-beta.17, internal/modref/resolve.go, read again at the build: resolveHighestCompatible walks the majors from the highest down and takes the newest release of the first major whose module file lists core at the major of the cli; read, not run against a published 1.1.0"
+    read_at: "183bfc0"
   - id: "c6"
     claim: "The check command of the repo passes on a tree where web_app is on core major 1 and the other ten modules are on core major 2"
     mark: true
@@ -34,13 +34,13 @@ claims:
   - id: "c7"
     claim: "The text that names core major 2 as the base of the fleet stands only in the repo guide, the README, the OpenSpec config, module READMEs and header comments of module.cue files"
     mark: false
-    source: "a search of the tree: references/branches-and-versioning.md:25, GLOSSARY.md:108 and AGENTS.md:42 name the core line too; README.md:13 and openspec/config.yaml:21 as guessed"
-    read_at: "b9c0de3"
+    source: "a search of the tree at the build: references/branches-and-versioning.md:23 and :25 and AGENTS.md:42 name the core line too; README.md:13 and openspec/config.yaml:21 as guessed"
+    read_at: "183bfc0"
   - id: "c8"
     claim: "No open pull request of the repo touches a file that this change moves"
     mark: true
-    source: "the open pull requests of the repo on the host, read on 2026-12-17: three are open, and each changes only files under .github/workflows"
-    read_at: "b9c0de3"
+    source: "the open pull requests of the repo on the host, read on 2026-12-17 at the build: besides this change's own pull request 85, two are open, and each changes only .github/workflows/release.yml"
+    read_at: "183bfc0"
 critical: []
 entries:
   - id: "q1"
