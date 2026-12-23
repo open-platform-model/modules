@@ -1,13 +1,13 @@
 {
   "apprise": "3.1.0",
   "cert_manager": "2.1.0",
-  "gotify": "3.1.0",
+  "gotify": "3.1.1",
   "istio_ambient": "2.1.0",
   "k8up": "4.1.0",
   "linstor": "1.2.0",
   "metallb": "3.2.0",
   "metric_server": "1.2.0",
-  "ntfy": "3.1.0",
+  "ntfy": "3.1.1",
   "seafile": "2.1.0",
   "web_app": "1.1.0"
 }

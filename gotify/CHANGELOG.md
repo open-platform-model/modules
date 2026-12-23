@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/open-platform-model/modules/compare/modules/gotify/v3.1.0...modules/gotify/v3.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* use an update strategy that a statefulset accepts ([#94](https://github.com/open-platform-model/modules/issues/94)) ([d828ac2](https://github.com/open-platform-model/modules/commit/d828ac2583a728f6603ff4d75a70b541d89e1ac8))
+
 ## [3.1.0](https://github.com/open-platform-model/modules/compare/modules/gotify/v3.0.3...modules/gotify/v3.1.0) (2026-12-17)
 
 
