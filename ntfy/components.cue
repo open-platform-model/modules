@@ -140,9 +140,11 @@ import (
 				// and auth databases on one ReadWriteOnce volume.
 				scaling: count: 1
 				restartPolicy: "Always"
-				// Recreate, not RollingUpdate: the old pod must release the
-				// SQLite files and the RWO volume before the new one starts.
-				updateStrategy: type: "Recreate"
+				// The old pod must release the SQLite files and the RWO volume
+				// before the new one starts. A StatefulSet with one replica does
+				// that on RollingUpdate. It has no Recreate strategy: Kubernetes
+				// refuses that value.
+				updateStrategy: type: "RollingUpdate"
 
 				container: {
 					name:  "ntfy"

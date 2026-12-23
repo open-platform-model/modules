@@ -83,9 +83,11 @@ import (
 				// ReadWriteOnce volume and must not be opened twice.
 				scaling: count: 1
 				restartPolicy: "Always"
-				// Recreate, not RollingUpdate: the old pod must release the
-				// SQLite file and the RWO volume before the new one starts.
-				updateStrategy: type: "Recreate"
+				// The old pod must release the SQLite file and the RWO volume
+				// before the new one starts. A StatefulSet with one replica does
+				// that on RollingUpdate. It has no Recreate strategy: Kubernetes
+				// refuses that value.
+				updateStrategy: type: "RollingUpdate"
 
 				container: {
 					name:  "gotify"

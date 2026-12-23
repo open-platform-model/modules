@@ -19,7 +19,8 @@ Image pinned to `3.1.1` by digest.
 Single stateful component (`gotify`):
 
 - **StatefulSet** — one replica (the default SQLite database sits on a ReadWriteOnce
-  volume and must not be opened twice), `updateStrategy: Recreate`.
+  volume and must not be opened twice), `updateStrategy: RollingUpdate`. With one
+  replica, a StatefulSet stops the old pod before it starts the new one.
 - **PVC `data`** — SQLite database, uploaded application images, and plugins, all
   under one mountPath (default `/app/data`).
 - **Service** — `#config.port` (default 80) → container `listenPort` (default 80).

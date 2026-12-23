@@ -17,8 +17,8 @@ Image pinned to `v2.28.0` by digest.
 Single stateful component (`ntfy`):
 
 - **StatefulSet** — one replica (two SQLite databases on a ReadWriteOnce volume; must
-  not scale out), `updateStrategy: Recreate` so the old pod releases the files and the
-  volume before the new one starts.
+  not scale out), `updateStrategy: RollingUpdate`. With one replica, a StatefulSet stops
+  the old pod before it starts the new one, so the files and the volume are free.
 - **ConfigMap `ntfy-config`** — the complete `server.yml`, rendered from `#config`
   with CUE's YAML encoder and subPath-mounted **read-only** at `/etc/ntfy/server.yml`.
   The image ships no config file of its own, so this mount is the entire
