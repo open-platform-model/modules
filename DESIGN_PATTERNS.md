@@ -697,7 +697,10 @@ wolf: {
 
 **Scaling:** Stateful single-instance applications always set `scaling: count: 1` explicitly. Do not leave it to default — making the intent explicit prevents accidental scale-out that would corrupt a SQLite database.
 
-**Update strategy:** Add `traits_workload.#UpdateStrategy` and set `updateStrategy: type: "Recreate"` for any application that cannot run two instances simultaneously (GPU workloads, applications with exclusive file locks).
+**Update strategy:** An application that cannot run two instances at the same time (GPU workloads, applications with exclusive file locks) needs its old pod gone before the new one starts. The value that does this depends on the workload type:
+
+- `"stateful"`: set `updateStrategy: type: "RollingUpdate"` with `scaling: count: 1`. A StatefulSet stops the old pod first. Kubernetes refuses `"Recreate"` on a StatefulSet.
+- `"stateless"`: set `updateStrategy: type: "Recreate"`. A Deployment on `"RollingUpdate"` starts the new pod first.
 
 **Graceful shutdown:** Add `traits_workload.#GracefulShutdown` and set `terminationGracePeriodSeconds` when the application needs time to finish in-flight work (streams, downloads, database flushes).
 
