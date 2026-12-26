@@ -8,8 +8,10 @@ Android app (Play and F-Droid), and a CLI.
 Image pinned to `3.1.1` by digest.
 
 > This is the OPM **v2-line** authoring of the module (`opmodel.dev/modules/gotify` at
-> path major v3, core v1 + catalog v4). It renders the same workload as the v1-train
-> module — verified by diffing the rendered component spec.
+> path major v4, core v1 + catalog v5).
+
+> **Upgrade from 3.x:** move the disk before you take 4.0.0. See
+> [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md).
 
 > **No iOS app.** Gotify is Android and web only. If you need iPhone delivery, use the
 > `ntfy` module instead — it has native apps for both platforms.
@@ -21,8 +23,9 @@ Single stateful component (`gotify`):
 - **StatefulSet** — one replica (the default SQLite database sits on a ReadWriteOnce
   volume and must not be opened twice), `updateStrategy: RollingUpdate`. With one
   replica, a StatefulSet stops the old pod before it starts the new one.
-- **PVC `data`** — SQLite database, uploaded application images, and plugins, all
-  under one mountPath (default `/app/data`).
+- **Disk `data`**: a claim template of the StatefulSet (claim
+  `data-<instance>-gotify-0`). It holds the SQLite database, uploaded application
+  images, and plugins, all under one mountPath (default `/app/data`).
 - **Service** — `#config.port` (default 80) → container `listenPort` (default 80).
 - **HTTPRoute** (optional) — Gateway API ingress.
 - **Secret references** — the bootstrap admin password, and the database DSN when an
