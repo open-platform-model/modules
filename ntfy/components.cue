@@ -1,6 +1,6 @@
 // Components defines the ntfy workload.
 // Single stateful component: server.yml is rendered from #config into a
-// ConfigMap and subPath-mounted read-only at /etc/ntfy/server.yml, one PVC
+// ConfigMap and subPath-mounted read-only at /etc/ntfy/server.yml, one disk
 // holds the message cache, the auth database and attachments, the web
 // Service fronts both the HTTP API and the web app, and an optional
 // HTTPRoute provides ingress. Env vars carry only credential material — the
@@ -11,9 +11,9 @@ import (
 	"encoding/yaml"
 	"list"
 
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // #components contains component definitions.
@@ -66,7 +66,7 @@ import (
 			"listen-http":  ":\(#config.listenPort)"
 			"behind-proxy": #config.behindProxy
 
-			// Message cache and auth database, both SQLite, both on the PVC.
+			// Message cache and auth database, both SQLite, both on the disk.
 			// Without cache-file ntfy keeps messages in memory only and a pod
 			// restart loses every message a phone had not yet picked up.
 			"cache-file":     "\(_dataDir)/cache.db"
