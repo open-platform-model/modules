@@ -16,16 +16,16 @@
 // bootstrap admin account, and nothing beyond that. Getting a token for an
 // alerting system is a manual step, by design of the upstream.
 //
-// OPM v2 line: path major v3 (the v1 train publishes this registry path at
-// major v1 — cross-train major separation), the core identity reshape
+// OPM v2 line: path major v4 (the v1 train publishes this registry path at
+// major v1, cross-train major separation), the core identity reshape
 // (complete modulePath with major, identity/ package, derived fqn), and the
-// version-segment catalog imports (resources/v1beta1 etc.).
+// version-segment imports of catalog 5 (resources/v1beta2 etc.).
 package gotify
 
 import (
 	id "opmodel.dev/modules/gotify/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // Module definition

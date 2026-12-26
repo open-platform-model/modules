@@ -1,8 +1,8 @@
 # Modules repository guide
 
 OPM module definitions, one pure-CUE module per directory, published as `opmodel.dev/modules/<name>`
-at its major. A module consumes `opmodel.dev/core@v1` and `opmodel.dev/catalogs/opm@v4`; it defines
-no core construct and no catalog member. This is its own git repo, a sibling of `cli/`,
+at its major. A module consumes `opmodel.dev/core@v1` and one major of `opmodel.dev/catalogs/opm`
+(`@v4` or `@v5`); it defines no core construct and no catalog member. This is its own git repo, a sibling of `cli/`,
 `catalog_opm/` and the others.
 
 `opmodel.dev/modules/*` is business and enterprise only. Personal modules do not land here. The
@@ -17,9 +17,12 @@ removed in v0.17, the v1 catalog needs v0.17 or later, and the v2 line re-keys m
 One branch per line gives each a single toolchain. A shared branch forced
 every tool to special-case per-module CUE binaries and made "publish all changed" ambiguous.
 
+On `main`, modules of catalog 4 and catalog 5 live side by side while they move, one by one
+(`references/branches-and-versioning.md`).
+
 | Branch | Line | Purpose |
 | --- | --- | --- |
-| `main` | OPM v2 | CUE `v0.17.0`, `opmodel.dev/core@v1` from 1.2.0 and `opmodel.dev/catalogs/opm@v4`. Publishes on push. v2-line module work lands here. |
+| `main` | OPM v2 | CUE `v0.17.0`, `opmodel.dev/core@v1` from 1.2.0 and `opmodel.dev/catalogs/opm@v4` or `@v5`, per module. Publishes on push. v2-line module work lands here. |
 | `v1` | OPM v1 | Protected live maintenance line. CUE `v0.17.0`, stable `opmodel.dev/core@v1` and `opmodel.dev/catalogs/opm@v1`. Publishes on push with checksum-driven patch bumps. Fixes for the published v1 fleet, and new v1 modules, land here. |
 | `v0_legacy` | OPM v0 | Frozen. CUE `v0.16.0`, the deprecated `opmodel.dev/opm/v1alpha1` catalog. Maintenance only; never add a module. |
 
