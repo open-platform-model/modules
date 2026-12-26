@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/open-platform-model/modules/compare/modules/gotify/v3.1.1...modules/gotify/v4.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **gotify:** the module path is `opmodel.dev/modules/gotify@v4`, the Platform must have catalog 5, and a `pvc` disk must be moved. Read `gotify/DEPLOYMENT_NOTES.md` first.
+
+### Features
+
+* **gotify:** move to catalog 5 ([#98](https://github.com/open-platform-model/modules/issues/98)) ([4d85dc9](https://github.com/open-platform-model/modules/commit/4d85dc9ea80254ffc7053ec3a26ba55457aede62))
+
 ## [3.1.1](https://github.com/open-platform-model/modules/compare/modules/gotify/v3.1.0...modules/gotify/v3.1.1) (2026-12-23)
 
 
