@@ -24,7 +24,7 @@ package cert_manager
 import (
 	id "opmodel.dev/modules/cert_manager/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 m.#Module
