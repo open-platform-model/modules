@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/open-platform-model/modules/compare/modules/seafile/v2.1.0...modules/seafile/v3.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* the module paths are `opmodel.dev/modules/ntfy@v4` and `opmodel.dev/modules/seafile@v3`, the Platform must have catalog 5, and the disks must be moved. Read `DEPLOYMENT_NOTES.md` of the module first.
+
+### Features
+
+* move ntfy and seafile to catalog 5 ([#101](https://github.com/open-platform-model/modules/issues/101)) ([4d4f06d](https://github.com/open-platform-model/modules/commit/4d4f06d7acb51c9ab56180c9c54f71337dacd77f))
+
 ## [2.1.0](https://github.com/open-platform-model/modules/compare/modules/seafile/v2.0.0...modules/seafile/v2.1.0) (2026-12-17)
 
 

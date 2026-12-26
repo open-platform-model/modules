@@ -14,4 +14,4 @@ ModulePath: "opmodel.dev/modules/istio_ambient@v2"
 // A concrete literal, never a defaulted disjunction: the kernel's loader gate
 // requires a value, and core's #IdentityPackage (which publish unifies this
 // package against) supplies the SemVer constraint.
-Version: "2.1.0"
+Version: "2.2.0"
