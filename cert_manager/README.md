@@ -1,7 +1,7 @@
 # cert_manager
 
 cert-manager X.509 certificate management for Kubernetes, on the OPM v2 line
-(`opmodel.dev/modules/cert_manager@v2`, built on `opmodel.dev/catalogs/opm@v5` — the former
+(`opmodel.dev/modules/cert_manager@v2`, built on `opmodel.dev/catalogs/opm@v5`; the former
 `opm_experimental` members now live in the main catalog's `resources/v1alpha2`).
 
 **Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
