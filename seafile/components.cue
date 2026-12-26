@@ -6,9 +6,9 @@
 //   mariadb   — MariaDB (StatefulSet), /var/lib/mysql volume.
 //   memcached — Memcached (Deployment), memory only.
 //
-// Object names are `<instance>-<component>` (and `-<volume>` for a volume),
-// the names the legacy module rendered. Rename a component and the Services,
-// workloads and claims change name with it.
+// Workload and Service names are `<instance>-<component>`, the names the
+// legacy module rendered. A claim is `<volume>-<instance>-<component>-0`.
+// Rename a component or a volume and the claim changes name with it.
 //
 // No Secret is rendered. The two containers read their passwords by `envFrom`
 // from Secrets that already exist: `<instance>-seafile-env` and
@@ -16,8 +16,8 @@
 package seafile
 
 import (
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // Re-declared on purpose: a field of the embedded m.#Module is not in lexical

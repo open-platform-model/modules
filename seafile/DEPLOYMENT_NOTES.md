@@ -1,5 +1,54 @@
 # seafile — Deployment Notes
 
+## Upgrade from 2.x to 3.0.0 (catalog 5)
+
+Version 3.0.0 uses catalog 5. The two claims of the module get new names. You must move both disks,
+or Seafile cannot keep its files and MariaDB cannot keep its databases.
+
+Follow [Move to catalog 5](https://open-platform-model.github.io/opmodel.dev/v1.5/docs/authoring/move-to-catalog-5/).
+
+### Before the upgrade
+
+1. Use the `opm` CLI 1.5.0 or newer, and the controller 1.5.0 or newer where you use it.
+2. Where you have a Platform, make it serve catalog 5 (`opmodel.dev/catalogs/opm@v5` 5.0.0) and
+   keep catalog 4. The page tells you how.
+3. Make a backup of both disks: the files and a database dump.
+
+### Names for this module
+
+| StatefulSet (`STS`) | Volume (`VOL`) | Claim before (`OLD`) | Claim after (`NEW`) |
+| --- | --- | --- | --- |
+| `<instance>-seafile` | `data` | `<instance>-seafile-data` | `data-<instance>-seafile-0` |
+| `<instance>-mariadb` | `db` | `<instance>-mariadb-db` | `db-<instance>-mariadb-0` |
+
+Move both in one window, before you apply the new version. Do the steps of the page for each
+StatefulSet: delete both StatefulSets, then move both claims. `memcached` has no disk.
+
+A StatefulSet name of more than 54 characters needs one more step. The page tells you which.
+
+### The module path changes
+
+The path is `opmodel.dev/modules/seafile@v3`. Change it at the step of the page that applies the
+new version. Your values do not change.
+
+- `ModuleInstance` of the controller:
+
+  ```yaml
+  spec:
+    module:
+      path: opmodel.dev/modules/seafile@v3
+      version: v3.0.0
+  ```
+
+- Instance package of the CLI: change the major in the import of the module to `@v3`. Then run, in
+  the folder of the package:
+
+  ```bash
+  export CUE_REGISTRY='opmodel.dev=ghcr.io/open-platform-model,registry.cue.works'
+  cue mod get opmodel.dev/modules/seafile@v3.0.0
+  cue mod tidy
+  ```
+
 ## Object names come from the instance name
 
 Every workload, Service and claim name, and each default Secret name, starts with the instance
@@ -9,7 +58,7 @@ declares the slot `#ctx: instance: name: string` because a field of the embedded
 not in lexical scope in the package.
 
 A PersistentVolumeClaim cannot be renamed and a StatefulSet selector is immutable, so the
-instance name is fixed once data exists. To adopt claims that already exist, name the instance as
+instance name is fixed once data exists. To adopt the data of an old release, name the instance as
 the old release was named and keep the component names `seafile`, `mariadb` and `memcached`.
 
 ## Passwords come from Secrets that exist before the apply
@@ -77,10 +126,10 @@ single replica never runs two pods on one claim.
 
 - `storageClass` has no default. Every claim names its class, and a bound claim's class is
   immutable. Read the class and the size off the existing claim before you set them.
-- A claim never shrinks. If a claim was expanded after creation, set `size` to at least the live
-  size, or the apply is refused.
-- `opm instance delete` and prune keep claims by default (`--delete-data` removes them). The legacy
-  line's `opm release delete` removed them. Never delete a legacy release that owns data you want.
+- A claim never shrinks. Kubernetes does not change a claim template, so a new `size` or
+  `storageClass` is refused on a running instance. See "Change a disk later" on the page above.
+- `opm instance delete` and prune keep the claims, with `--delete-data` too. Remove them with
+  `kubectl`. The legacy line's `opm release delete` removed them. Never delete a legacy release that owns data you want.
 
 ## TLS and the settings file (carried over from the legacy module)
 
@@ -110,8 +159,10 @@ container blocks the Seafile pod until MariaDB accepts connections on 3306.
 
 ## Replacing a legacy-line release
 
+Do these steps with version 2 of the module, and then move the disks to version 3 as above.
+
 For a legacy (`@v0`) release of the same name, the workload, Service, HTTPRoute and claim names
-are the same and each pod template is the same apart from two things: the pod label
+are the same as in version 2 and each pod template is the same apart from two things: the pod label
 `module-release.opmodel.dev/name` becomes `module-instance.opmodel.dev/name`, and the passwords
 move from `secretKeyRef` entries to `envFrom`.
 

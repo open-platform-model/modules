@@ -21,7 +21,7 @@ import (
 	"strings"
 	id "opmodel.dev/modules/seafile/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // Module definition
