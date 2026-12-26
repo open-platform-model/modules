@@ -1,8 +1,12 @@
 # metallb
 
 MetalLB bare metal load-balancer for Kubernetes, on the OPM v2 line
-(`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
+(`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/metallb@v3`).
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 Deploys the MetalLB controller and speaker alongside all required CRDs, cluster-wide RBAC,
 and the `metallb-system` namespace (exact name, PSS-privileged labels). After deployment,

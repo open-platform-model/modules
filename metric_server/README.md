@@ -1,9 +1,13 @@
 # metric_server
 
 Kubernetes [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) on the OPM v2
-line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
+line (`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/metric_server@v1`). It serves the resource metrics API behind `kubectl top`
 and HorizontalPodAutoscaler.
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 - **Upstream**: https://github.com/kubernetes-sigs/metrics-server
 - **Default version**: `v0.8.1`

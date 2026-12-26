@@ -4,10 +4,14 @@ OPM module for [Apprise API](https://github.com/caronc/apprise-api) — a notifi
 **router**. One HTTP call in, fan-out to 130+ services out: ntfy, Discord, email, Slack,
 Telegram, and so on.
 
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
+
 Image pinned to `v1.5.4` by digest.
 
 > This is the OPM **v2-line** authoring of the module (`opmodel.dev/modules/apprise` at
-> path major v3, core v1 + catalog v4). It renders the same workload as the v1-train
+> path major v3, core v1 + catalog v5). It renders the same workload as the v1-train
 > module — verified by diffing the rendered component spec.
 
 > This wraps `caronc/apprise-api`, the REST service — not the Apprise Python library of

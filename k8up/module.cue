@@ -32,8 +32,8 @@ package k8up
 import (
 	id "opmodel.dev/modules/k8up/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // Module definition
@@ -132,7 +132,7 @@ metadata: {
 	// (BACKUP_GLOBALACCESSKEYID / BACKUP_GLOBALSECRETACCESSKEY).
 	//
 	// 0013: literal-only until core's #Secret ships; secretKeyRef wiring returns with it.
-	// On catalogs/opm@v4 #EnvVarSchema has no `from`; values are name/value pairs.
+	// From catalogs/opm@v4, #EnvVarSchema has no `from`; values are name/value pairs.
 	extraEnv?: [Name=string]: res.#EnvVarSchema & {name: Name}
 
 	// Optional scheduling constraints — nodeSelector / tolerations /

@@ -1,8 +1,12 @@
 # cert_manager
 
 cert-manager X.509 certificate management for Kubernetes, on the OPM v2 line
-(`opmodel.dev/modules/cert_manager@v2`, built on `opmodel.dev/catalogs/opm@v2` — the former
-`opm_experimental` members now live in the main catalog's `resources/v1alpha1`).
+(`opmodel.dev/modules/cert_manager@v2`, built on `opmodel.dev/catalogs/opm@v5`; the former
+`opm_experimental` members now live in the main catalog's `resources/v1alpha2`).
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 Deploys the cert-manager control plane: controller, webhook, and cainjector Deployments,
 all 6 CRDs, the Validating/Mutating webhook configurations (exact names, caBundle injected

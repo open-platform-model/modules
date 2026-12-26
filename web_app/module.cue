@@ -2,18 +2,18 @@
 // Modeled on the opm-operator hello-web test fixture, extended with an Expose
 // trait so it renders a Service alongside the Deployment. Used to exercise the
 // authored-#ModuleInstance (ModulePackage CR) render path on the OPM core
-// catalog (opmodel.dev/catalogs/opm@v2).
+// catalog (opmodel.dev/catalogs/opm@v5).
 //
 // OPM v2 line: path major v1 (the v1 train publishes this registry path at
 // major v0 — cross-train major separation), the core identity reshape
 // (complete modulePath with major, identity/ package, derived fqn), and the
-// version-segment catalog imports (resources/v1beta1 etc.).
+// version-segment catalog imports (resources/v1beta2 etc.).
 package web_app
 
 import (
 	id "opmodel.dev/modules/web_app/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 m.#Module

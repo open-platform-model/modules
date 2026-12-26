@@ -16,10 +16,10 @@ package metric_server
 import (
 	"list"
 
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
-	exp "opmodel.dev/catalogs/opm/resources/v1alpha1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
+	exp "opmodel.dev/catalogs/opm/resources/v1alpha2"
 )
 
 // The scrape flags upstream sets, then the optional ones from #config.

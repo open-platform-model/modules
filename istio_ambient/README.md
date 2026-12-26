@@ -1,9 +1,13 @@
 # istio_ambient
 
 Istio **ambient mesh** control plane, transcribed from the official `ambient` umbrella chart onto the
-OPM v2 catalog line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`, module path
+OPM v2 catalog line (`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`, module path
 `opmodel.dev/modules/istio_ambient@v2`; the former `opm_experimental` members now live at
-`resources/v1alpha1` inside the main catalog).
+`resources/v1alpha2` inside the main catalog).
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 Deploys istiod, the istio-cni node agent and ztunnel, the 15 Istio CRDs, both validating webhook
 configurations and the sidecar injector, the full RBAC stack, and the mesh / CNI / injector
