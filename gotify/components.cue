@@ -1,6 +1,6 @@
 // Components defines the Gotify workload.
 // Single stateful component: configuration is entirely GOTIFY_* environment
-// variables (no ConfigMap — Gotify reads env for every option), one disk holds
+// variables (no ConfigMap, Gotify reads env for every option), one disk holds
 // the SQLite database, uploaded images and plugins, the web Service fronts
 // both the REST API and the WebSocket stream, and an optional HTTPRoute
 // provides ingress.
