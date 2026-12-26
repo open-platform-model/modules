@@ -129,7 +129,7 @@ normal deployment path is unaffected. Only ad-hoc `kubectl apply` needs `--serve
 
 ### Global S3 credentials via `extraEnv`
 
-`extraEnv` takes literal name/value pairs only — from `catalogs/opm` v4 the env schema has no
+`extraEnv` takes literal name/value pairs only: from `catalogs/opm` v4 the env schema has no
 secret-reference form. Wiring `BACKUP_GLOBALACCESSKEYID` / `BACKUP_GLOBALSECRETACCESSKEY` from a
 pre-existing Secret (`secretKeyRef`) is unsupported until enhancement 0013's core-owned `#Secret`
 ships; until then, pass the value directly:
