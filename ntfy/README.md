@@ -9,8 +9,10 @@ Native apps exist for Android and iOS, and it can act as a
 Image pinned to `v2.28.0` by digest.
 
 > This is the OPM **v2-line** authoring of the module (`opmodel.dev/modules/ntfy` at path
-> major v3, core v1 + catalog v4). It renders the same workload as the v1-train module —
-> verified by diffing the rendered component spec, including a byte-identical `server.yml`.
+> major v4, core v1 + catalog v5).
+
+> **Upgrade from 3.x:** move the disk before you take 4.0.0. See
+> [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md).
 
 ## Architecture
 
@@ -23,8 +25,9 @@ Single stateful component (`ntfy`):
   with CUE's YAML encoder and subPath-mounted **read-only** at `/etc/ntfy/server.yml`.
   The image ships no config file of its own, so this mount is the entire
   configuration surface.
-- **PVC `data`** — `cache.db` (message history), `user.db` (auth database) and
-  `attachments/`, all under one mountPath (default `/var/lib/ntfy`).
+- **Disk `data`**: a claim template of the StatefulSet (claim `data-<instance>-ntfy-0`).
+  It holds `cache.db` (message history), `user.db` (auth database) and `attachments/`,
+  all under one mountPath (default `/var/lib/ntfy`).
 - **Service** — `#config.port` (default 80) → container `listenPort` (default 80).
 - **HTTPRoute** (optional) — Gateway API ingress.
 - **Credential env vars** — provisioned users and tokens enter via `NTFY_AUTH_USERS` /

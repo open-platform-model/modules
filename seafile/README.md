@@ -1,8 +1,11 @@
 # seafile
 
 Self-hosted [Seafile](https://www.seafile.com/) Community Edition (file sync and share) on the OPM
-v2 line (`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
-`opmodel.dev/modules/seafile@v2`).
+v2 line (`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path
+`opmodel.dev/modules/seafile@v3`).
+
+**Upgrade from 2.x:** move both disks before you take 3.0.0. See
+[DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md).
 
 - **Upstream**: https://github.com/haiwen/seafile-docker
 - **Default version**: `seafileltd/seafile-mc:11.0-latest` (a moving tag; pin a digest in production)
@@ -28,13 +31,13 @@ password stays out of the MariaDB container because the two Secrets are separate
 
 | Component | Kinds | Description |
 |---|---|---|
-| `seafile` | StatefulSet, Service, PersistentVolumeClaim, optional HTTPRoute | Seahub web UI and fileserver on :80, `/shared` volume. Init containers wait for MariaDB and patch `seahub_settings.py` for a TLS-terminating gateway. |
-| `mariadb` | StatefulSet, Service, PersistentVolumeClaim | MariaDB 10.11 for the `ccnet_db`, `seafile_db` and `seahub_db` databases, `/var/lib/mysql` volume. |
+| `seafile` | StatefulSet with one claim, Service, optional HTTPRoute | Seahub web UI and fileserver on :80, `/shared` volume. Init containers wait for MariaDB and patch `seahub_settings.py` for a TLS-terminating gateway. |
+| `mariadb` | StatefulSet with one claim, Service | MariaDB 10.11 for the `ccnet_db`, `seafile_db` and `seahub_db` databases, `/var/lib/mysql` volume. |
 | `memcached` | Deployment, Service | Memcached cache for Seahub, memory only. |
 
 Object names are `<instance>-<component>`: instance `files` gives the Services `files-seafile`,
-`files-mariadb` and `files-memcached`. A volume adds `-<volume>` (`files-seafile-data`,
-`files-mariadb-db`). The Seafile container reaches MariaDB and Memcached through these names, which the module builds from
+`files-mariadb` and `files-memcached`. The claims are
+`data-files-seafile-0` and `db-files-mariadb-0`. The Seafile container reaches MariaDB and Memcached through these names, which the module builds from
 the instance name, so no value repeats it. A persistent claim cannot be renamed: pick the
 instance name once.
 
@@ -76,6 +79,8 @@ values: {
 
 ## Moving from version 1 of this module
 
+Do these steps with version 2, and then move the disks to version 3.
+
 Version 1 (`opmodel.dev/modules/seafile@v1`) took `adminPassword` and `dbRootPassword` as plain
 strings and rendered the Secrets `<instance>-seafile-env` and `<instance>-mariadb-env`. Version 2
 removes both fields and renders no Secret. The default Secret names are the same, but version 1 owns
@@ -96,8 +101,10 @@ the prune does not remove the Secrets the pods read. Not tested on a cluster. Se
 
 ## Moving from the v0 module
 
-The legacy module (`opmodel.dev/modules/seafile@v0`) rendered the same workload, Service and
-claim names for a release of the same name, and an identical pod template apart from the
+Replace a legacy release with version 2 first, and then move the disks to version 3.
+
+The legacy module (`opmodel.dev/modules/seafile@v0`) rendered the same workload and Service
+names for a release of the same name, the claim names of version 2 of this module, and an identical pod template apart from the
 selector label and the way the passwords reach the containers. Read `DEPLOYMENT_NOTES.md` before
 you apply this module over a running legacy release: the selector change blocks an in-place
 apply, and deleting the legacy release deletes the claims.
