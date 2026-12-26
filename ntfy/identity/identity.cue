@@ -4,8 +4,8 @@
 // publishing tool unifies this package against core's #IdentityPackage).
 package identity
 
-// ModulePath is the module's complete CUE module path, major suffix included
-// — byte-identical to cue.mod's `module:` field. Major v4: the v1 train
+// ModulePath is the module's complete CUE module path, major suffix included,
+// byte-identical to cue.mod's `module:` field. Major v4: the v1 train
 // already publishes opmodel.dev/modules/ntfy at major v1 (cross-train
 // major separation).
 ModulePath: "opmodel.dev/modules/ntfy@v4"
