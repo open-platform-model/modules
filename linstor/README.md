@@ -2,9 +2,13 @@
 
 [LINSTOR](https://linbit.com/linstor/) block storage through the
 [Piraeus operator](https://github.com/piraeusdatastore/piraeus-operator) on the OPM v2 line
-(`opmodel.dev/catalogs/opm@v4` + `opmodel.dev/core@v1`; module path
+(`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path
 `opmodel.dev/modules/linstor@v1`). It installs the Piraeus CRDs and the StorageClasses that
 claims use to get LINSTOR volumes.
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 - **Upstream**: https://github.com/piraeusdatastore/piraeus-operator
 - **Vendored CRDs**: piraeus-operator `v2.10.7` (LINSTOR v1.33.3, linstor-csi v1.11.2)

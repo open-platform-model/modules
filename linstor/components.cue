@@ -13,8 +13,8 @@
 package linstor
 
 import (
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	exp "opmodel.dev/catalogs/opm/resources/v1alpha1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	exp "opmodel.dev/catalogs/opm/resources/v1alpha2"
 )
 
 #components: {
