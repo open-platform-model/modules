@@ -3,7 +3,7 @@
 // CRD definitions, the four RBAC pairs, and the metallb-system namespace:
 // - module.cue:     metadata and config schema
 // - components.cue: component definitions (catalog_opm blueprints/traits +
-//                   the resources/v1alpha1 #Namespaces resource)
+//                   the resources/v1alpha2 #Namespaces resource)
 // - crds_data.cue:  vendored upstream CRDs (generated from crds/*.yaml)
 //
 // Upstream: https://metallb.io | https://github.com/metallb/metallb
@@ -27,7 +27,7 @@ import (
 
 	id "opmodel.dev/modules/metallb/identity"
 	m "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // Module definition
