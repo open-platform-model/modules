@@ -14,10 +14,11 @@ on the `v1` branch here.
 
 The lines cannot share one CUE toolchain or catalog. The old catalog schemas use CUE features
 removed in v0.17, the v1 catalog needs v0.17 or later, and the v2 line re-keys module identity.
-One branch per line gives each a single toolchain.
-On `main`, modules of catalog 4 and catalog 5 live side by side while they move, one by one
-(`references/branches-and-versioning.md`). A shared branch forced
+One branch per line gives each a single toolchain. A shared branch forced
 every tool to special-case per-module CUE binaries and made "publish all changed" ambiguous.
+
+On `main`, modules of catalog 4 and catalog 5 live side by side while they move, one by one
+(`references/branches-and-versioning.md`).
 
 | Branch | Line | Purpose |
 | --- | --- | --- |

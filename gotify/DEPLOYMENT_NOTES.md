@@ -40,5 +40,11 @@ version. Your values do not change.
       version: v4.0.0
   ```
 
-- Instance package of the CLI: change the major in the import of the module to `@v4`, then run
-  `cue mod get opmodel.dev/modules/gotify@v4.0.0` and `cue mod tidy`.
+- Instance package of the CLI: change the major in the import of the module to `@v4`. Then run, in
+  the folder of the package:
+
+  ```bash
+  export CUE_REGISTRY='opmodel.dev=ghcr.io/open-platform-model,registry.cue.works'
+  cue mod get opmodel.dev/modules/gotify@v4.0.0
+  cue mod tidy
+  ```
