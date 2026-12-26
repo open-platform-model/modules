@@ -1,9 +1,13 @@
 # k8up
 
 K8up restic-based backup operator for Kubernetes, on the OPM v2 catalog line
-(`opmodel.dev/catalogs/opm@v2`), published as `opmodel.dev/modules/k8up@v4` — the v1 train
+(`opmodel.dev/catalogs/opm@v5`), published as `opmodel.dev/modules/k8up@v4` — the v1 train
 publishes this path at major v2 (cross-train major separation). Replaces the `v0_legacy`
 module published as `opmodel.dev/modules/k8up@v1`.
+
+**Catalog 5:** from this version, a cluster with a `Platform` must have catalog 5
+(`opmodel.dev/catalogs/opm@v5`) in it, and the controller must be 1.5.0 or newer. Without catalog 5
+the new version is refused, and the application keeps running.
 
 Deploys the operator, all 9 CRDs, and the four upstream ClusterRoles. After deployment you
 declare backup policy per application with `Schedule` / `PreBackupPod` CRs — those are
@@ -125,7 +129,7 @@ normal deployment path is unaffected. Only ad-hoc `kubectl apply` needs `--serve
 
 ### Global S3 credentials via `extraEnv`
 
-`extraEnv` takes literal name/value pairs only — on `catalogs/opm` v4 the env schema has no
+`extraEnv` takes literal name/value pairs only — from `catalogs/opm` v4 the env schema has no
 secret-reference form. Wiring `BACKUP_GLOBALACCESSKEYID` / `BACKUP_GLOBALSECRETACCESSKEY` from a
 pre-existing Secret (`secretKeyRef`) is unsupported until enhancement 0013's core-owned `#Secret`
 ships; until then, pass the value directly:
