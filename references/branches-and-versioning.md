@@ -1,7 +1,7 @@
 # Branches, versioning and GHCR
 
 Covers how a change picks its branch, how a module version and path major are chosen, how pins
-move, and how GHCR versions are cleaned up. The branch table and the never-merge rule are in
+move, how a module moves to another catalog major, and how GHCR versions are cleaned up. The branch table and the never-merge rule are in
 `AGENTS.md`.
 
 ## Pick the branch
@@ -22,8 +22,8 @@ A proposal that moves a path major states it and says it obeys this rule.
 
 ## Fleet versioning
 
-The fleet on `main` depends on the stable `opmodel.dev/core@v1` line, from 1.2.0, and on the stable
-`opmodel.dev/catalogs/opm@v4`. Module versions are stable SemVer.
+The fleet on `main` depends on the stable `opmodel.dev/core@v1` line, from 1.2.0. Each module
+imports one major of `opmodel.dev/catalogs/opm`: `@v4` or `@v5`. Module versions are stable SemVer.
 
 - A new path major must not collide with a major the `v1` train publishes.
 - A `task deps:update` that crosses a core release whose changelog carries a `BREAKING CHANGE:`
@@ -46,6 +46,54 @@ import untouched, takes the new catalog and leaves two core majors in the module
 exactly one entry of `opmodel.dev/core` remains. Render each module before and after the move, each
 with a CLI on its own core major, and compare the two outputs. Name the tools that the moved
 release needs in `README.md`.
+
+## Move a module to catalog 5
+
+A module moves alone, in its own change. The other modules stay on catalog 4. `gotify/` is the
+example, with its `DEPLOYMENT_NOTES.md`.
+
+Release class: with a `ReadWriteOnce` `persistentClaim`, the move is `feat!`, because the claim
+object goes away and the operator must move the disk. It takes the next path major. Without such
+a claim the objects stay the same, but the Platform needs catalog 5: the proposal states the class.
+
+Run these in the module folder. `N` is the next major of the module.
+
+```bash
+sed -i -E 's#(opmodel\.dev/catalogs/opm/(resources|blueprints|traits))/v1(beta|alpha)1"#\1/v1\32"#' *.cue
+cue mod get opmodel.dev/catalogs/opm@v5.0.0
+cue mod edit --drop-require=opmodel.dev/catalogs/opm@v4
+cue mod tidy
+# Only for a new path major:
+cue mod rename opmodel.dev/modules/<name>@vN
+opm mod init opmodel.dev/modules/<name>@vN --dir . --yes
+opm module version set N.0.0 .
+cue mod tidy
+```
+
+`cue mod rename` comes first: `opm mod init` refuses a move while the module imports itself.
+
+Check:
+
+```bash
+grep -rnE 'opmodel\.dev/catalogs/opm(@v4|/(resources|traits|blueprints)/v1(beta|alpha)1)' --include='*.cue' .
+opm module vet .
+opm module publish . --dry-run
+```
+
+The `grep` finds nothing when the module is done. Then render the published version and the new one
+with the same name and values (`opm module build`), and compare them.
+
+For a new path major:
+
+- Write the version in the same change as the path: the two majors must agree. release-please
+  computes the same version and keeps the manifest and the changelog.
+- The pull request title must be `feat(<name>)!:`. Another type gives a version that the release
+  workflow cannot write under the new path.
+- The module publishes when this pull request merges, before the release pull request.
+- Add `DEPLOYMENT_NOTES.md`: what to do before the upgrade, the claim names before and after, the
+  new module path, and a link to
+  [Move to catalog 5](https://open-platform-model.github.io/opmodel.dev/v1.5/docs/authoring/move-to-catalog-5/).
+  Do not copy the steps of that page.
 
 ## GHCR cleanup
 

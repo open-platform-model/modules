@@ -714,8 +714,8 @@ These blueprints compose the necessary traits internally — do not add `traits_
 
 When a workload's rendered name is an external contract (a CNI failsafe matches on it, a mesh
 discovery address embeds it), set it with `metadata: resourceName:` at component level and assert
-it on `#names.resourceName`, the projection every transformer reads (every `catalogs/opm@v4`
-release):
+it on `#names.resourceName`, the projection every transformer reads (every `catalogs/opm`
+release from 4.0.0):
 
 ```cue
 // istio_ambient/components_dataplane.cue
@@ -772,14 +772,14 @@ metadata: {
 
 **`identity/identity.cue` is written only by `opm module version set`** (the release workflow runs it over every module on the release PR; it is idempotent and rewrites the literal in place). Never hand-edit the version and never put a literal version in `module.cue`. The one-off move from the defaulted form to the literal (change `fleet-identity-version-literal`, 2026-08-28) was a shape edit, not a version edit.
 
-**Moving a module to another path** (another repo, another domain, another major) is three tool steps, not a hand edit. First fix the self-import in `module.cue` (`import id "<new-path-without-major>/identity"`; `grep -rl '<old-path>' --include=*.cue` must list only that file, since nothing else imports the identity package). Then run `opm mod init <new-path>@vN --dir ./<name> --yes`: against an existing tree this is repair mode, which realigns only the `module:` line of `cue.mod/module.cue` (the deps block is untouched) and `ModulePath` in `identity/identity.cue`, and refuses while any `.cue` file still imports the old path. Then `opm module version set <version> ./<name>` for the version the new line starts at, and `cue mod tidy` to prove the pins survived. The comments that explained the old major are the one hand edit; the values are never touched by hand. The 2026-09 move of the media and GPU fleet to `jacero.se/modules/<name>@v1` (change `move-media-gpu-modules-to-jacero`) used exactly this sequence.
+**Moving a module to another major** of the same path uses `cue mod rename` first; the steps are in `references/branches-and-versioning.md`. **Moving a module to another path** (another repo, another domain) is three tool steps, not a hand edit. First fix the self-import in `module.cue` (`import id "<new-path-without-major>/identity"`; `grep -rl '<old-path>' --include=*.cue` must list only that file, since nothing else imports the identity package). Then run `opm mod init <new-path>@vN --dir ./<name> --yes`: against an existing tree this is repair mode, which realigns only the `module:` line of `cue.mod/module.cue` (the deps block is untouched) and `ModulePath` in `identity/identity.cue`, and refuses while any `.cue` file still imports the old path. Then `opm module version set <version> ./<name>` for the version the new line starts at, and `cue mod tidy` to prove the pins survived. The comments that explained the old major are the one hand edit; the values are never touched by hand. The 2026-09 move of the media and GPU fleet to `jacero.se/modules/<name>@v1` (change `move-media-gpu-modules-to-jacero`) used exactly this sequence.
 
 ---
 
 ## 14. Objects Rendered as Written
 
 When no catalog member exists for a kind (a StorageClass, an APIService), a component embeds
-`resources/v1alpha1.#Objects` and lists the objects under `spec.objects`. Each object renders as
+`resources/v1alpha1.#Objects` (`v1alpha2` on catalog 5) and lists the objects under `spec.objects`. Each object renders as
 written. Used by `metric_server` (APIService, ClusterRoles) and `linstor` (StorageClass).
 
 ```cue
