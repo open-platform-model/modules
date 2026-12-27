@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/open-platform-model/modules/compare/modules/istio_ambient/v2.2.0...modules/istio_ambient/v2.3.0) (2026-12-27)
+
+
+### Features
+
+* **istio_ambient:** move to Istio 1.32.0 ([#105](https://github.com/open-platform-model/modules/issues/105)) ([e6bc7be](https://github.com/open-platform-model/modules/commit/e6bc7be5165f00c307ff0dc13a3a068bd4dde644))
+
 ## [2.2.0](https://github.com/open-platform-model/modules/compare/modules/istio_ambient/v2.1.0...modules/istio_ambient/v2.2.0) (2026-12-26)
 
 
