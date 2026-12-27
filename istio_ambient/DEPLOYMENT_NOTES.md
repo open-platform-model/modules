@@ -1,5 +1,18 @@
 # Istio Ambient Deployment Notes
 
+## Upgrade to 2.3.0 (Istio 1.32.0)
+
+The default of `image.tag` moves from 1.30.5 to 1.32.0, and the CRDs, the injector templates and the
+RBAC rules move with it. Three things to know:
+
+- **From Istio 1.30:** this skips 1.31. Istio supports an upgrade in place over one minor version only.
+  Read the upgrade notes of 1.31 and 1.32, and expect a restart of istiod, `istio-cni-node` and
+  ztunnel. The connections of the pods in the mesh drop for a moment when ztunnel restarts.
+- **The images come from `docker.io/istio`.** `registry.istio.io/release`, the default until 2.2.0, no
+  longer serves them, not 1.30.5 either (checked on 2026-12-27). Remove that value from `image.hub`.
+- **From `opmodel.dev/modules/istio_ambient@v1` 1.2.0,** which runs Istio 1.32.0 already: no pod
+  restarts. The labels change, and `maxSurge` of istiod goes from 25% to 100%.
+
 ## Three workload names are external contracts
 
 | Component | Rendered name | Why it is fixed | Set at |
