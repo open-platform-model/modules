@@ -30,9 +30,9 @@ a database in place has to run before that, so the order of the first two is fix
 `/etc/forgejo/app.ini` is written anew at each start, from the values and the Secret. The file on the
 volume is a link to it. So neither the volume nor a copy of it holds a key of the Secret.
 
-Forgejo's own way is to write two more private keys to the volume. The defaults of the module prevent
-both: OAuth2 signs with `JWT_SECRET` (`JWT_SIGNING_ALGORITHM: "HS256"`), and the key for the identity of
-Actions jobs lies in memory, new at each start of the pod.
+Forgejo's own way is to write three more private keys to the volume. The module prevents that: OAuth2
+signs with `JWT_SECRET` (`JWT_SIGNING_ALGORITHM: "HS256"`), the key for the identity of Actions jobs lies in
+memory, new at each start of the pod, and the SSH key of the server comes from the Secret.
 
 A volume with a real file there comes from another installation. The pod stops and says so, because
 that file may hold the only copy of its keys. Put its `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET` and
@@ -43,9 +43,14 @@ the pod stops, so let the script do it once:
 beforeStart: script: "[ -L custom/conf/app.ini ] || mv custom/conf/app.ini old-app.ini"
 ```
 
-The old file still holds the keys, so delete `old-app.ini` when the forge runs. When its `SECRET_KEY` is
-empty, make a new one. Accounts and repositories stay, but every second factor has to be set up again:
-`forgejo admin user reset-mfa --username <name>` in the pod takes the old one away.
+With `ssh`, the other installation has its SSH key in `ssh/gitea.rsa` on the volume. Put that one into the
+Secret as `SSH_HOST_KEY`, and every computer goes on recognizing the forge.
+
+The old files still hold their keys. When the forge runs, delete `old-app.ini` and the folders `ssh`, `jwt` and
+`actions_id_token`.
+
+When the old `SECRET_KEY` is empty, make a new one. Accounts and repositories stay, but every second factor has
+to be set up again: `forgejo admin user reset-mfa --username <name>` in the pod takes the old one away.
 
 ## When the pod does not start
 
@@ -53,7 +58,7 @@ empty, make a new one. Accounts and repositories stay, but every second factor h
 | --- | --- |
 | `Init:0/1` or `Init:0/2`, and an event `secret "..." not found` | There is no Secret of that name in the namespace. Make it, and the pod goes on by itself. |
 | The same, and an event `references non-existent secret key` | The Secret lacks the key in the event. Add it, and the pod goes on by itself. |
-| `setup` stops with `... is empty in the Secret`, or with a password that is too short | Correct the Secret. The pod goes on by itself. |
+| `setup` stops with `... is empty in the Secret`, or because of `ADMIN_PASSWORD` or `SSH_HOST_KEY` | Correct the Secret. The pod goes on by itself. |
 | `setup` stops with `... is a real file from another installation` | See the section above. |
 | `setup` stops with `name is reserved` | Forgejo keeps that name for itself, such as `admin`. Take another `admin.username`, apply, and **delete the pod**. |
 | `setup` fails again and again with `no such column` | A change of the database was cut off. Put the backup back. |
@@ -73,10 +78,10 @@ The steps below are for an instance `forge` in the namespace `git`, with the cla
 Save two things, and keep them apart:
 
 - **The Secret.** Without the same `SECRET_KEY`, second factors and other values that Forgejo stores
-  encrypted cannot be read any more.
+  encrypted cannot be read any more. With another `SSH_HOST_KEY`, every computer warns of a wrong forge.
 - **The volume**, with a copy of the database made by SQLite. A plain copy of `data/gitea.db`, taken
-  while Forgejo writes, can be broken. The volume holds private repositories, hashes of passwords and,
-  with `ssh`, the SSH host key in `ssh/gitea.rsa`, so keep a copy as safe as the forge.
+  while Forgejo writes, can be broken. The volume holds private repositories and hashes of passwords, so
+  keep a copy as safe as the forge. No password and no key of the Secret is on it.
 
 This pod writes the copy to `export.db` on the volume, while Forgejo runs. It uses the image of Forgejo
 **with** root rights, because only that one brings `sqlite3`. A `ReadWriteOnce` volume lets two pods in

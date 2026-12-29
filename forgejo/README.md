@@ -36,6 +36,7 @@ kubectl create secret generic forge-forgejo --namespace git \
 | `JWT_SECRET` | Signs the tokens of OAuth2 and OpenID Connect. |
 | `LFS_JWT_SECRET` | Signs the tokens of Git LFS. |
 | `ADMIN_PASSWORD` | Only with `admin`. The password for the first login, 8 characters or more. |
+| `SSH_HOST_KEY` | Only with `ssh`. The private key by which a computer recognizes the forge. See [Git over SSH](#git-over-ssh). |
 
 While the Secret or a key is missing, the pod does not start, and
 `kubectl describe pod --namespace git forge-forgejo-0` names the key. When a key is empty, or the password too
@@ -84,7 +85,7 @@ whoever it is.
 | --- | --- | --- |
 | Pages and API without a login | off | `settings: service: REQUIRE_SIGNIN_VIEW: false` |
 | Sign-up | off | `settings: service: DISABLE_REGISTRATION: false`. **On a forge without an account, the first stranger becomes its administrator.** |
-| Git over SSH | off | `ssh: {}` |
+| Git over SSH | off | `ssh: {}`, and [a key in the Secret](#git-over-ssh) |
 | Actions | off | `settings: actions: ENABLED: true`. The module brings no runner. |
 | Packages and container images | off | `settings: packages: ENABLED: true` |
 | Git LFS | off | `settings: server: LFS_START_SERVER: true` |
@@ -105,7 +106,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `storage.data.size` | `10Gi` | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
 | `secretName` | `<instance>-forgejo` | Name of the Secret. |
 | `admin` | unset | `username` and `email` of the first account, with admin rights. Forgejo keeps some names for itself, such as `admin`. |
-| `ssh` | unset | `ssh: {}` switches git over SSH on. `ssh.port` (default `22`) is the port of the Service, and of the clone address. |
+| `ssh` | unset | `ssh: {}` switches git over SSH on. The Secret then needs `SSH_HOST_KEY`. `ssh.port` (default `22`) is the port of the Service, and of the clone address. |
 | `httpRoute` | unset | Gateway API HTTPRoute for the web pages and git over HTTPS: `hostnames` (default: `hostname`) and `gatewayRef`. Without `gatewayRef` the route belongs to no gateway. It asks the gateway for no time limit, so that a large clone or push does not break off. |
 | `beforeStart.script` | unset | Shell script that runs before anything touches the database. See [below](#a-script-before-the-start). |
 | `resources` | unset | Requests and limits of each container of the pod. An idle forge takes about 120 MiB of memory. |
@@ -137,10 +138,27 @@ settings: {
   `oauth2: JWT_SIGNING_ALGORITHM: "RS256"`. Forgejo then keeps the key on the volume, in `jwt/private.pem`,
   and who has a copy of it can act as an account that uses such a login.
 - The module sets some settings itself and refuses them here: the section `database`, the four keys of
-  the Secret, `INSTALL_LOCK`, `HTTP_PORT`, `SSH_LISTEN_PORT`, `START_SSH_SERVER` and `DISABLE_SSH`. The error
-  says what to use instead.
+  the Secret, `INSTALL_LOCK`, `HTTP_PORT`, `SSH_LISTEN_PORT`, `SSH_SERVER_HOST_KEYS`, `START_SSH_SERVER` and
+  `DISABLE_SSH`. The error says what to do instead.
 
 ### Git over SSH
+
+The forge needs a key by which a computer recognizes it. These commands make one, without a passphrase, and
+add it to the Secret:
+
+```bash
+ssh-keygen -q -t ed25519 -N "" -C "" -f ssh_host_key
+kubectl patch secret forge-forgejo --namespace git \
+  --patch "{\"data\":{\"SSH_HOST_KEY\":\"$(base64 < ssh_host_key | tr -d '\n')\"}}"
+```
+
+Then set `ssh: {}` and apply. The key stays the same for as long as it is in the Secret, also after a restore.
+While it is missing, the pod does not start. When it is not a key, `setup` stops and says so. The log of `setup`
+shows the public half, to compare at the first connection:
+
+```bash
+kubectl logs --namespace git forge-forgejo-0 -c setup | grep "SSH key"
+```
 
 An HTTPRoute carries no SSH. The Service has the port `ssh.port`, and something in front has to lead
 to it. When the port or the name in front differs, set the clone address:

@@ -16,7 +16,7 @@ data, it changes its database on an update, and with its default settings anybod
   database, the first account (optional), Forgejo.
 - With no `settings`, sign-up is closed, nothing is shown without a login, and Actions and the
   package registry are off. Any setting of Forgejo can be given by Forgejo's own names.
-- Git over SSH is off until `ssh` is set.
+- Git over SSH is off until `ssh` is set. The SSH key of the server comes from the Secret too.
 - Registered in `release-please-config.json` and `.release-please-manifest.json` at `1.0.0`.
 
 Path major: the module publishes as `opmodel.dev/modules/forgejo@v1`. No other train publishes
@@ -53,7 +53,7 @@ none
 	hostname!:   string // a DNS name: git.example.com
 	secretName?: string // default <instance>-forgejo
 	admin?: {username!: string, email!: string} // not `admin` or `user`, which Forgejo keeps for itself
-	ssh?: port: int & >0 & <=65535 | *22
+	ssh?: port: int & >0 & <=65535 | *22 // needs SSH_HOST_KEY in the Secret
 	storage: data: {size: string | *"10Gi", storageClass!: string & !=""}
 	httpRoute?: {hostnames: [...string] | *[hostname], gatewayRef?: {name: string, namespace?: string}}
 	beforeStart?: script!: string & !=""
@@ -74,7 +74,7 @@ none
 	}
 	// Refused, each with a text that says what to do instead: the section `database`;
 	// security.SECRET_KEY, INTERNAL_TOKEN and INSTALL_LOCK; oauth2.JWT_SECRET;
-	// server.LFS_JWT_SECRET, HTTP_PORT, SSH_LISTEN_PORT, START_SSH_SERVER and DISABLE_SSH;
+	// server.LFS_JWT_SECRET, HTTP_PORT, SSH_LISTEN_PORT, SSH_SERVER_HOST_KEYS, START_SSH_SERVER and DISABLE_SSH;
 	// the _URI forms of the four keys, and the __FILE form of each. In capital and small letters.
 }
 
@@ -94,6 +94,7 @@ The Secret:
 | Key | Needed | Read by |
 | --- | --- | --- |
 | `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET`, `LFS_JWT_SECRET` | always | setup, forgejo |
+| `SSH_HOST_KEY`, a private key without a passphrase | when `ssh` is set | setup, forgejo |
 | `ADMIN_PASSWORD` | when `admin` is set | setup |
 
 ## Catalog contract

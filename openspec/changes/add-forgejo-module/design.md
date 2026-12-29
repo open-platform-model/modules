@@ -35,7 +35,7 @@ main: forgejo        ports 3000 (web) and 2222 (SSH, when set)
 
 ### Secret as files
 
-`secretRef` volumes with `items`, one for the four keys and one for `ADMIN_PASSWORD`. Only `setup`
+`secretRef` volumes with `items`, one for the keys and one for `ADMIN_PASSWORD`. Only `setup`
 mounts the second one. A missing key then stops the pod with an event that names it. This departs
 from "Secrets by reference", which uses `envFrom`: there a missing key does not stop the pod, and
 Forgejo starts with an empty `SECRET_KEY` without a word. A key that is there and empty passes the mount,
@@ -63,7 +63,13 @@ Two defaults in `settings` prevent it:
 - `actions.ID_TOKEN_SIGNING_PRIVATE_KEY_FILE` lies in memory. The key is new at each start of the pod, and a
   service that checks such a token fetches the public half again.
 
-The SSH host key stays on the volume. A new one at each start would make every client refuse the forge.
+### SSH key of the server
+
+With `ssh`, the key by which a client recognizes the forge is `SSH_HOST_KEY` in the Secret, and
+`server.SSH_SERVER_HOST_KEYS` names its file. Forgejo's own way is to make one on the volume, where each
+copy of the volume would hold it. With a file that is no key, Forgejo starts, makes one that lasts until the
+next start, and reports nothing. So `setup` reads the key with `ssh-keygen` and stops when that fails. It
+prints the public half, for somebody who connects for the first time.
 
 ### First account
 

@@ -57,7 +57,7 @@ import (
 			server: {DISABLE_SSH: true, START_SSH_SERVER: false}
 		}
 		if #config.ssh != _|_ {
-			server: {DISABLE_SSH: false, START_SSH_SERVER: true, SSH_LISTEN_PORT: 2222}
+			server: {DISABLE_SSH: false, START_SSH_SERVER: true, SSH_LISTEN_PORT: 2222, SSH_SERVER_HOST_KEYS: "/run/forgejo/keys/SSH_HOST_KEY"}
 		}
 	}
 	// The port in the clone address. Not a default in #config: a default there
@@ -95,7 +95,8 @@ import (
 	// the server, so no probe stops it halfway. The list of accounts begins with
 	// a header, so a last line that begins with ID means that there is none.
 	// Forgejo itself takes an empty key, and an empty password for the account,
-	// without a word.
+	// without a word. In place of a wrong SSH key it makes one of its own, which
+	// lasts until the next start.
 	_setupScript: """
 		cd /var/lib/gitea
 		ini=custom/conf/app.ini
@@ -110,6 +111,14 @@ import (
 		    exit 1
 		  fi
 		done
+		hostkey=/run/forgejo/keys/SSH_HOST_KEY
+		if [ -e "$hostkey" ]; then
+		  if ! public=$(printf '%s\\n' "$(cat "$hostkey")" | ssh-keygen -y -P "" -f /dev/stdin); then
+		    echo "setup: SSH_HOST_KEY in the Secret is not a private key, or it has a passphrase" >&2
+		    exit 1
+		  fi
+		  echo "setup: the SSH key of this forge is $public"
+		fi
 		ln -sfn /etc/forgejo/app.ini "$ini"
 		/usr/local/bin/docker-entrypoint.sh forgejo migrate
 		echo "setup: the database is ready"
@@ -252,7 +261,10 @@ import (
 					name: "keys"
 					secretRef: {
 						name: _secretName
-						items: [for k, _ in _keys {key: k, path: k}]
+						items: [
+							for k, _ in _keys {key: k, path: k},
+							if #config.ssh != _|_ {key: "SSH_HOST_KEY", path: "SSH_HOST_KEY"},
+						]
 						defaultMode: 0o440
 					}
 				}

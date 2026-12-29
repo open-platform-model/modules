@@ -48,7 +48,8 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	hostname!: _#dnsName
 
 	// Name of the Secret, default `<instance>-forgejo`. Keys: SECRET_KEY,
-	// INTERNAL_TOKEN, JWT_SECRET, LFS_JWT_SECRET, and ADMIN_PASSWORD with `admin`.
+	// INTERNAL_TOKEN, JWT_SECRET, LFS_JWT_SECRET, ADMIN_PASSWORD with `admin`, and
+	// SSH_HOST_KEY with `ssh`.
 	// While a key is missing, the pod does not start and its event names the key.
 	secretName?: _#dnsName
 
@@ -62,7 +63,8 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	}
 
 	// Git over SSH. `ssh: {}` switches it on. `port` is the port of the Service
-	// and the one in the clone address.
+	// and the one in the clone address. The Secret then needs SSH_HOST_KEY, the
+	// private key by which a client recognizes the forge, without a passphrase.
 	ssh?: port: int & >0 & <=65535 | *22
 
 	// The volume with everything that Forgejo stores. Kubernetes never changes
@@ -133,6 +135,7 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 			[=~"(?i)^LFS_JWT_SECRET(_URI)?(__FILE)?$"]:          error("this key is refused here: put it into the Secret (secretName)")
 			[=~"(?i)^HTTP_PORT(__FILE)?$"]:                      error("HTTP_PORT is refused: the Service always has port 80. For another web address set ROOT_URL")
 			[=~"(?i)^(DISABLE_SSH|START_SSH_SERVER)(__FILE)?$"]: error("this setting is refused: the field ssh switches SSH on, and without it SSH is off")
+			[=~"(?i)^SSH_SERVER_HOST_KEYS(__FILE)?$"]:           error("SSH_SERVER_HOST_KEYS is refused: put the key into the Secret (secretName) as SSH_HOST_KEY")
 			[=~"(?i)^SSH_LISTEN_PORT(__FILE)?$"]:                error("SSH_LISTEN_PORT is refused: set ssh.port for the Service, and SSH_PORT for another port in the clone address")
 		}
 	}
