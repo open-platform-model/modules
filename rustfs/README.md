@@ -124,7 +124,8 @@ A bucket can keep every version of an object for a time. An app can then still d
 versions stay. It takes two things: the lock, and a time. **With the lock alone nothing is held back.**
 
 **On the page,** when you make the bucket: switch on `Object Lock` and also `Retention`, and **change the mode
-to `GOVERNANCE`.** The page has chosen `COMPLIANCE` and 180 days, and nobody can take that back.
+to `GOVERNANCE`.** The page has chosen `COMPLIANCE` and 180 days: nobody can delete early what is written
+under that, also when the rule is changed later.
 
 **In the script above,** these two lines take the place of `rc mb "store/$bucket"`:
 
