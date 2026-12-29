@@ -147,8 +147,9 @@ if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
 Removing a secret field and the Secret it fed is a breaking change (`feat!`).
 
 **When the app reads its secrets from files, mount them** with a `secretRef:` volume and one entry in `items` per key.
-A missing key then stops the pod, and the event names it. An empty one does not, so check for it where an empty secret
-is dangerous. `forgejo` is the first module that does both.
+A missing key then stops the pod, and the event names it. An empty or unusable one does not. Where that is dangerous,
+check it in an init container, and let the app read a checked copy in memory: the Secret can change while the pod runs,
+and init containers do not run again when only the app restarts. `forgejo` is the first module on this pattern.
 
 **Additive variant: a reference beside the value field.** A module that already takes a secret
 value can add the reference without removing the value, so the change is a `feat` and the path

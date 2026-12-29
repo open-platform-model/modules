@@ -32,9 +32,12 @@ volume is a link to it. So neither the volume nor a copy of it holds a key of th
 
 Forgejo's own way is to write three more private keys to the volume. The module prevents that: OAuth2
 signs with `JWT_SECRET` (`JWT_SIGNING_ALGORITHM: "HS256"`), the key for the identity of Actions jobs lies in
-memory, new at each start of the pod, and the SSH key of the server comes from the Secret. Two settings bring
-such keys back to the volume: `RS256` for OAuth2, and the registries for Debian, RPM, Alpine and Arch packages.
-[The README](README.md#settings-by-forgejos-own-names) says what that means.
+memory, new at each start of the pod, and the SSH key of the server comes from the Secret. Three settings bring
+such keys back to the volume: [the README](README.md#settings-by-forgejos-own-names) names them.
+
+Only `setup` reads the Secret. It checks each key and copies it to memory, and Forgejo reads the copies. Without
+the check, Forgejo runs with an empty `SECRET_KEY`, and in place of another key that it cannot use it makes one of
+its own at each start. It reports neither.
 
 A volume with a real file there comes from another installation. The pod stops and says so, because
 that file may hold the only copy of its keys. Put its `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET` and
@@ -60,14 +63,16 @@ to be set up again: `forgejo admin user reset-mfa --username <name>` in the pod 
 | --- | --- |
 | `Init:0/1` or `Init:0/2`, and an event `secret "..." not found` | There is no Secret of that name in the namespace. Make it, and the pod goes on by itself. |
 | The same, and an event `references non-existent secret key` | The Secret lacks the key in the event. Add it, and the pod goes on by itself. |
-| `setup` stops with `... is empty in the Secret`, or because of `ADMIN_PASSWORD` or `SSH_HOST_KEY` | Correct the Secret. The pod goes on by itself. |
+| `setup` stops and names a key of the Secret | Correct the Secret. The pod goes on by itself. |
 | `setup` stops with `... is a real file from another installation` | See the section above. |
 | `setup` stops with `name is reserved` | Forgejo keeps that name for itself, such as `admin`. Take another `admin.username`, apply, and **delete the pod**. |
 | `setup` fails again and again with `no such column` | A change of the database was cut off. Put the backup back. |
 | `before-start` fails | Correct `beforeStart.script`, apply, and **delete the pod**. |
 
-**Never delete the pod while `setup` changes the database.** A change that is cut off can leave a database that
-no Forgejo reads. The log of `setup` says `the database is ready` when it is over.
+**Leave the pod alone while `setup` changes the database.** A change that is cut off can leave a database that
+no Forgejo reads. The log of `setup` says `the database is ready` when it is over. A deleted pod has 75 seconds to
+end, so a short change survives it. These cut it off at once: `--force`, a limit of memory in `resources` that is too
+small, and a node that goes down.
 
 Kubernetes does not replace a pod of a StatefulSet that never became ready. So after each corrected value,
 delete the pod by hand. A corrected Secret needs no such step.
@@ -134,21 +139,22 @@ Afterwards copy the volume with the tool of your choice.
    `kubectl scale statefulset forge-forgejo --namespace git --replicas 0`
 2. Put the saved files back onto the volume, owned by user and group 1000, and the Secret into the
    namespace.
-3. Make an empty file `.restored` at the top of the volume.
+3. Rename `export.db` at the top of the volume to `restore.db`.
 4. Set this script, take `suspend` away, and apply:
 
    ```cue
    beforeStart: script: """
-   	if [ -e .restored ]; then
+   	if [ -e restore.db ]; then
    	  rm -f data/gitea.db-wal data/gitea.db-shm
-   	  mv export.db data/gitea.db
-   	  rm .restored
+   	  mv restore.db data/gitea.db
    	fi
    	"""
    ```
 
-The script can stay in the values. **Let it look for the mark and never for `export.db`.** An export
-that lies there since the last backup would otherwise replace the database at the next start.
+The script can stay in the values: it acts only while there is a `restore.db`, and can be cut off at any point.
+**Never let it look for `export.db`.** An export that lies there since the last backup would replace the database at
+the next start. **And never delete `data/gitea.db-wal` without a database to put in place.** It holds what was
+written last.
 
 Repositories and database are not saved at the same moment. A push from that time can be in one and
 not in the other.

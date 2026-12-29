@@ -67,7 +67,8 @@ import (
 	}
 
 	// The image copies FORGEJO__<section>__<KEY> into the config file at each
-	// start, and with __FILE at the end it reads the value from that file. In a
+	// start, and with __FILE at the end it reads the value from that file, here
+	// from the copies that `setup` makes. In a
 	// name it reads _0X<hex>_ as the character with that number, which is how `.`
 	// and `-` get into a section. `$` is doubled, here and in the other texts of
 	// the End-user, because Kubernetes turns `$$` into `$` and `$(NAME)` into the
@@ -79,7 +80,7 @@ import (
 			"FORGEJO__\(S)__\(K)": {name: "FORGEJO__\(S)__\(K)", value: strings.Replace("\(v)", "$", "$$", -1)}
 		}
 		for key, section in _keys {
-			"FORGEJO__\(section)__\(key)__FILE": {name: "FORGEJO__\(section)__\(key)__FILE", value: "/run/forgejo/keys/\(key)"}
+			"FORGEJO__\(section)__\(key)__FILE": {name: "FORGEJO__\(section)__\(key)__FILE", value: "/etc/forgejo/\(key)"}
 		}
 	}
 
@@ -87,18 +88,19 @@ import (
 		data: _volumes.data & {mountPath: "/var/lib/gitea"}
 		config: _volumes.config & {mountPath: "/etc/forgejo"}
 		tmp: _volumes.tmp & {mountPath: "/tmp"}
-		keys: _volumes.keys & {mountPath: "/run/forgejo/keys", readOnly: true}
 	}
 
 	// The link comes first: the start script of the image writes the config file,
 	// with the keys, to the path behind it. `forgejo migrate` runs here and not in
 	// the server, so no probe stops it halfway. The list of accounts begins with
 	// a header, so a last line that begins with ID means that there is none.
-	// Forgejo itself takes an empty key, and an empty password for the account,
-	// without a word. In place of an SSH key that it cannot read it makes one of
-	// its own, which lasts until the next start. So it gets a copy, in memory and
-	// in the form of OpenSSH, and not the file of the Secret: ssh-keygen reads more
-	// forms, and the Secret can change while the pod runs.
+	//
+	// Forgejo itself runs with an empty SECRET_KEY, and makes an account with an
+	// empty password. In place of any other key that it cannot use, it makes one of
+	// its own at each start, and says nothing. So `setup` checks each key, and only
+	// `setup` sees the Secret, which can change while the pod runs. Forgejo reads
+	// the copies in memory, and the SSH key there in the form of OpenSSH, because
+	// ssh-keygen reads more forms than Forgejo.
 	_setupScript: """
 		cd /var/lib/gitea
 		ini=custom/conf/app.ini
@@ -108,10 +110,23 @@ import (
 		  exit 1
 		fi
 		for key in \(strings.Join([for k, _ in _keys {k}], " ")); do
-		  if [ -z "$(cat "/run/forgejo/keys/$key")" ]; then
+		  value=$(cat "/run/forgejo/keys/$key")
+		  if [ -z "$value" ]; then
 		    echo "setup: $key is empty in the Secret" >&2
 		    exit 1
 		  fi
+		  usable=yes
+		  case "$key" in
+		    *JWT_SECRET)
+		      [ "${#value}" -eq 43 ] || usable=no
+		      case "$value" in *[!A-Za-z0-9_-]*) usable=no ;; esac
+		      ;;
+		  esac
+		  if [ "$usable" = no ]; then
+		    echo "setup: $key in the Secret is not one that Forgejo takes. This makes one: forgejo generate secret $key" >&2
+		    exit 1
+		  fi
+		  (umask 077 && printf '%s' "$value" >"/etc/forgejo/$key")
 		done
 		if [ -e /run/forgejo/keys/SSH_HOST_KEY ]; then
 		  hostkey=/etc/forgejo/SSH_HOST_KEY
@@ -167,6 +182,7 @@ import (
 		command: ["sh", "-ec", _setupScript]
 		env:          _env
 		volumeMounts: _mounts
+		volumeMounts: keys: _volumes.keys & {mountPath: "/run/forgejo/keys", readOnly: true}
 	}
 
 	// The password of the first account is a volume of its own, and only `setup`
@@ -256,7 +272,7 @@ import (
 						storageClass: #config.storage.data.storageClass
 					}
 				}
-				// In memory, because the config file holds the keys.
+				// In memory, because the config file and the copies hold the keys.
 				config: {name: "config", emptyDir: medium: "memory"}
 				tmp: {name: "tmp", emptyDir: {}}
 				// Files with `items`: a missing key stops the pod. With envFrom Forgejo

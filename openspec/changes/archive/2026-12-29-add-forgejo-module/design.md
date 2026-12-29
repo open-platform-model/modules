@@ -36,11 +36,18 @@ main: forgejo        ports 3000 (web) and 2222 (SSH, when set)
 ### Secret as files
 
 `secretRef` volumes with `items`, one for the keys and one for `ADMIN_PASSWORD`. Only `setup`
-mounts the second one. A missing key then stops the pod with an event that names it. This departs
+mounts them. A missing key then stops the pod with an event that names it. This departs
 from "Secrets by reference", which uses `envFrom`: there a missing key does not stop the pod, and
 Forgejo starts with an empty `SECRET_KEY` without a word. A key that is there and empty passes the mount,
 so `setup` refuses it, and an `ADMIN_PASSWORD` of fewer than 8 characters too. The field is `secretName` and not a map of
 slots, because there is one Secret.
+
+Forgejo takes `JWT_SECRET` and `LFS_JWT_SECRET` only as 32 bytes in base64url without padding. In place of another
+one it makes its own at each start, and reports nothing. So `setup` checks their form.
+
+`setup` copies each key that it has checked to `/etc/forgejo`, and Forgejo reads the copies. Its container does not
+mount the Secret: when only that container restarts, `setup` does not run, and a Secret that changed meanwhile would
+get past every check.
 
 ### Config file in memory
 
@@ -63,8 +70,10 @@ Two defaults in `settings` prevent it:
 - `actions.ID_TOKEN_SIGNING_PRIVATE_KEY_FILE` lies in memory. The key is new at each start of the pod, and a
   service that checks such a token fetches the public half again.
 
-One kind of key has no such setting. With `packages.ENABLED`, which is off by default, Forgejo makes a key for
-each owner who uses the registry for Debian, RPM, Alpine or Arch, and keeps it in the database. The README says so.
+Two kinds of keys have no such setting, and Forgejo keeps them in the database: one for each owner who uses the
+registry for Debian, RPM, Alpine or Arch (`packages.ENABLED`), and one for each account that speaks to other forges
+(`federation.ENABLED`). Both settings are off by default. The source of Forgejo 15.0.15 has no further private key that
+it stores in clear. The README names all three settings.
 
 ### SSH key of the server
 
@@ -72,8 +81,7 @@ With `ssh`, the key by which a client recognizes the forge is `SSH_HOST_KEY` in 
 `server.SSH_SERVER_HOST_KEYS` names a copy of it in memory. Forgejo's own way is to make one on the volume,
 where each copy of the volume would hold it. With a file that it cannot read, Forgejo starts, makes one that
 lasts until the next start, and reports nothing. So `setup` makes the copy with `ssh-keygen`, in the form of
-OpenSSH, and stops when that fails. Forgejo never reads the file of the Secret itself: `ssh-keygen` reads more
-forms than Forgejo, and the Secret can change while the pod runs, when only the container of Forgejo restarts.
+OpenSSH, and stops when that fails, because `ssh-keygen` reads more forms than Forgejo.
 `setup` prints the public half and its fingerprint, for somebody who connects for the first time.
 
 ### First account
@@ -152,7 +160,7 @@ covers the others.
 - [A misspelled setting does nothing, and neither OPM nor Forgejo says so] -> the README says how to look at the config in use.
 - [`SECRET_KEY` is lost] -> second factors have to be set up again. The README says to keep the Secret apart from the volume, and that a restore needs both.
 - [The first account that signs up on an empty forge gets admin rights, whoever it is. Forgejo does that itself] -> the README says to make an account before sign-up is opened.
-- [A change of the database that is killed can leave a database that no Forgejo reads] -> nothing in the pod has a time limit before the server, and the notes say never to delete the pod then.
+- [A change of the database that is killed can leave a database that no Forgejo reads] -> nothing in the pod has a time limit before the server, and the notes name what else cuts it off: a forced deletion, a limit of memory that is too small, a node that goes down.
 - [`/metrics` switched on without a token is readable by everybody who reaches the page] -> the README says so.
 - [A newer image changes the database, and the older one cannot read it] -> `DEPLOYMENT_NOTES.md` says to save the volume first.
 

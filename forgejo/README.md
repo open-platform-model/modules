@@ -39,8 +39,9 @@ kubectl create secret generic forge-forgejo --namespace git \
 | `SSH_HOST_KEY` | Only with `ssh`. The private key by which a computer recognizes the forge. See [Git over SSH](#git-over-ssh). |
 
 While the Secret or a key is missing, the pod does not start, and
-`kubectl describe pod --namespace git forge-forgejo-0` names the key. When a key is empty, or the password too
-short, `setup` stops, and `kubectl logs --namespace git forge-forgejo-0 -c setup` names it.
+`kubectl describe pod --namespace git forge-forgejo-0` names the key. When a key is empty or not one that Forgejo
+takes, or the password is too short, `setup` stops, and `kubectl logs --namespace git forge-forgejo-0 -c setup`
+names it. A changed key counts from the next pod on.
 
 ### 2. Write the values
 
@@ -134,12 +135,14 @@ settings: {
 - **Write no password into `settings`.** The values are stored in the cluster in clear.
 - **An address below a path,** such as `https://example.com/git/`, needs an HTTPRoute of your own that takes
   the path away before it reaches the Service. Set `ROOT_URL`, and leave `httpRoute` out.
-- **Log in to other programs with this forge** (OpenID Connect): some programs accept only RS256. Set
-  `oauth2: JWT_SIGNING_ALGORITHM: "RS256"`. Forgejo then keeps the key on the volume, in `jwt/private.pem`,
-  and who has a copy of it can act as an account that uses such a login.
-- **Packages for Debian, RPM, Alpine or Arch:** with `packages: ENABLED: true`, Forgejo makes a key for each
-  owner who uses such a registry, to sign the packages, and keeps it in the database. No setting changes that.
-  So who has a copy of the volume can sign packages as that owner.
+- **Three settings bring a private key onto the volume,** where each copy of the volume holds it. By default
+  none is there.
+  - `oauth2: JWT_SIGNING_ALGORITHM: "RS256"`, or another one that does not begin with `HS`. Some programs that
+    log in with this forge (OpenID Connect) accept only RS256. Who has the key, in `jwt/private.pem`, can act as
+    an account that uses such a login.
+  - `packages: ENABLED: true`, once somebody uses the registry for Debian, RPM, Alpine or Arch. Who has the key,
+    in the database, can sign packages as their owner. Container images need none.
+  - `federation: ENABLED: true`. Who has the key, in the database, can speak to other forges as an account of this one.
 - The module sets some settings itself and refuses them here: the section `database`, the four keys of
   the Secret, `INSTALL_LOCK`, `HTTP_PORT`, `SSH_LISTEN_PORT`, `SSH_SERVER_HOST_KEYS`, `START_SSH_SERVER` and
   `DISABLE_SSH`. The error says what to do instead.

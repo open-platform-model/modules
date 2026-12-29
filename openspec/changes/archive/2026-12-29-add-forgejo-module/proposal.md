@@ -93,8 +93,8 @@ The Secret:
 
 | Key | Needed | Read by |
 | --- | --- | --- |
-| `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET`, `LFS_JWT_SECRET` | always | setup, forgejo |
-| `SSH_HOST_KEY`, a private key without a passphrase | when `ssh` is set | setup, forgejo |
+| `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET`, `LFS_JWT_SECRET` | always | setup |
+| `SSH_HOST_KEY`, a private key without a passphrase | when `ssh` is set | setup |
 | `ADMIN_PASSWORD` | when `admin` is set | setup |
 
 ## Catalog contract
