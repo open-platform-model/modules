@@ -57,7 +57,7 @@ import (
 			server: {DISABLE_SSH: true, START_SSH_SERVER: false}
 		}
 		if #config.ssh != _|_ {
-			server: {DISABLE_SSH: false, START_SSH_SERVER: true, SSH_LISTEN_PORT: 2222, SSH_SERVER_HOST_KEYS: "/run/forgejo/keys/SSH_HOST_KEY"}
+			server: {DISABLE_SSH: false, START_SSH_SERVER: true, SSH_LISTEN_PORT: 2222, SSH_SERVER_HOST_KEYS: "/etc/forgejo/SSH_HOST_KEY"}
 		}
 	}
 	// The port in the clone address. Not a default in #config: a default there
@@ -95,8 +95,10 @@ import (
 	// the server, so no probe stops it halfway. The list of accounts begins with
 	// a header, so a last line that begins with ID means that there is none.
 	// Forgejo itself takes an empty key, and an empty password for the account,
-	// without a word. In place of a wrong SSH key it makes one of its own, which
-	// lasts until the next start.
+	// without a word. In place of an SSH key that it cannot read it makes one of
+	// its own, which lasts until the next start. So it gets a copy, in memory and
+	// in the form of OpenSSH, and not the file of the Secret: ssh-keygen reads more
+	// forms, and the Secret can change while the pod runs.
 	_setupScript: """
 		cd /var/lib/gitea
 		ini=custom/conf/app.ini
@@ -111,13 +113,15 @@ import (
 		    exit 1
 		  fi
 		done
-		hostkey=/run/forgejo/keys/SSH_HOST_KEY
-		if [ -e "$hostkey" ]; then
-		  if ! public=$(printf '%s\\n' "$(cat "$hostkey")" | ssh-keygen -y -P "" -f /dev/stdin); then
+		if [ -e /run/forgejo/keys/SSH_HOST_KEY ]; then
+		  hostkey=/etc/forgejo/SSH_HOST_KEY
+		  (umask 077 && printf '%s\\n' "$(cat /run/forgejo/keys/SSH_HOST_KEY)" >"$hostkey")
+		  if ! ssh-keygen -q -p -P "" -N "" -f "$hostkey" >/dev/null; then
 		    echo "setup: SSH_HOST_KEY in the Secret is not a private key, or it has a passphrase" >&2
 		    exit 1
 		  fi
-		  echo "setup: the SSH key of this forge is $public"
+		  echo "setup: the SSH key of this forge is $(ssh-keygen -y -f "$hostkey")"
+		  echo "setup: the fingerprint of the SSH key is $(ssh-keygen -l -f "$hostkey")"
 		fi
 		ln -sfn /etc/forgejo/app.ini "$ini"
 		/usr/local/bin/docker-entrypoint.sh forgejo migrate

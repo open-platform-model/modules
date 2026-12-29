@@ -63,13 +63,18 @@ Two defaults in `settings` prevent it:
 - `actions.ID_TOKEN_SIGNING_PRIVATE_KEY_FILE` lies in memory. The key is new at each start of the pod, and a
   service that checks such a token fetches the public half again.
 
+One kind of key has no such setting. With `packages.ENABLED`, which is off by default, Forgejo makes a key for
+each owner who uses the registry for Debian, RPM, Alpine or Arch, and keeps it in the database. The README says so.
+
 ### SSH key of the server
 
 With `ssh`, the key by which a client recognizes the forge is `SSH_HOST_KEY` in the Secret, and
-`server.SSH_SERVER_HOST_KEYS` names its file. Forgejo's own way is to make one on the volume, where each
-copy of the volume would hold it. With a file that is no key, Forgejo starts, makes one that lasts until the
-next start, and reports nothing. So `setup` reads the key with `ssh-keygen` and stops when that fails. It
-prints the public half, for somebody who connects for the first time.
+`server.SSH_SERVER_HOST_KEYS` names a copy of it in memory. Forgejo's own way is to make one on the volume,
+where each copy of the volume would hold it. With a file that it cannot read, Forgejo starts, makes one that
+lasts until the next start, and reports nothing. So `setup` makes the copy with `ssh-keygen`, in the form of
+OpenSSH, and stops when that fails. Forgejo never reads the file of the Secret itself: `ssh-keygen` reads more
+forms than Forgejo, and the Secret can change while the pod runs, when only the container of Forgejo restarts.
+`setup` prints the public half and its fingerprint, for somebody who connects for the first time.
 
 ### First account
 

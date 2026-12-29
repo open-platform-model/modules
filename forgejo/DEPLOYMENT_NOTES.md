@@ -32,7 +32,9 @@ volume is a link to it. So neither the volume nor a copy of it holds a key of th
 
 Forgejo's own way is to write three more private keys to the volume. The module prevents that: OAuth2
 signs with `JWT_SECRET` (`JWT_SIGNING_ALGORITHM: "HS256"`), the key for the identity of Actions jobs lies in
-memory, new at each start of the pod, and the SSH key of the server comes from the Secret.
+memory, new at each start of the pod, and the SSH key of the server comes from the Secret. Two settings bring
+such keys back to the volume: `RS256` for OAuth2, and the registries for Debian, RPM, Alpine and Arch packages.
+[The README](README.md#settings-by-forgejos-own-names) says what that means.
 
 A volume with a real file there comes from another installation. The pod stops and says so, because
 that file may hold the only copy of its keys. Put its `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET` and
@@ -65,7 +67,7 @@ to be set up again: `forgejo admin user reset-mfa --username <name>` in the pod 
 | `before-start` fails | Correct `beforeStart.script`, apply, and **delete the pod**. |
 
 **Never delete the pod while `setup` changes the database.** A change that is cut off can leave a database that
-no Forgejo reads. `kubectl logs` of `setup` ends with `the database is ready` when it is over.
+no Forgejo reads. The log of `setup` says `the database is ready` when it is over.
 
 Kubernetes does not replace a pod of a StatefulSet that never became ready. So after each corrected value,
 delete the pod by hand. A corrected Secret needs no such step.

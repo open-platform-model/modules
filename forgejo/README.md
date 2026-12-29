@@ -137,6 +137,9 @@ settings: {
 - **Log in to other programs with this forge** (OpenID Connect): some programs accept only RS256. Set
   `oauth2: JWT_SIGNING_ALGORITHM: "RS256"`. Forgejo then keeps the key on the volume, in `jwt/private.pem`,
   and who has a copy of it can act as an account that uses such a login.
+- **Packages for Debian, RPM, Alpine or Arch:** with `packages: ENABLED: true`, Forgejo makes a key for each
+  owner who uses such a registry, to sign the packages, and keeps it in the database. No setting changes that.
+  So who has a copy of the volume can sign packages as that owner.
 - The module sets some settings itself and refuses them here: the section `database`, the four keys of
   the Secret, `INSTALL_LOCK`, `HTTP_PORT`, `SSH_LISTEN_PORT`, `SSH_SERVER_HOST_KEYS`, `START_SSH_SERVER` and
   `DISABLE_SSH`. The error says what to do instead.
@@ -153,8 +156,11 @@ kubectl patch secret forge-forgejo --namespace git \
 ```
 
 Then set `ssh: {}` and apply. The key stays the same for as long as it is in the Secret, also after a restore.
-While it is missing, the pod does not start. When it is not a key, `setup` stops and says so. The log of `setup`
-shows the public half, to compare at the first connection:
+While it is missing, the pod does not start. When it is not a key, `setup` stops and says so. Keep the file
+`ssh_host_key` as safe as the Secret, or delete it.
+
+At the first connection `ssh` asks whether the fingerprint is right. The log of `setup` shows it, and the
+public half of the key:
 
 ```bash
 kubectl logs --namespace git forge-forgejo-0 -c setup | grep "SSH key"
