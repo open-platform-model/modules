@@ -72,8 +72,9 @@ Two defaults in `settings` prevent it:
 
 Two kinds of keys have no such setting, and Forgejo keeps them in the database: one for each owner who uses the
 registry for Debian, RPM, Alpine or Arch (`packages.ENABLED`), and one for each account that speaks to other forges
-(`federation.ENABLED`). Both settings are off by default. The source of Forgejo 15.0.15 has no further private key that
-it stores in clear. The README names all three settings.
+(`federation.ENABLED`). Both settings are off by default. By its source, Forgejo 15.0.15 stores one more private key in
+clear, for a certificate that it gets itself (`server.PROTOCOL: "https"` with ACME). That does not work with this module:
+its probes and its route speak HTTP. The README names the other three settings.
 
 ### SSH key of the server
 
