@@ -21,6 +21,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "forgejo": {
+      "release-type": "simple",
+      "component": "modules/forgejo",
+      "package-name": "forgejo",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "gotify": {
       "release-type": "simple",
       "component": "modules/gotify",

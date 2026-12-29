@@ -1,6 +1,7 @@
 {
   "apprise": "3.2.0",
   "cert_manager": "2.2.0",
+  "forgejo": "1.0.0",
   "gotify": "4.0.0",
   "istio_ambient": "2.3.0",
   "k8up": "4.2.0",

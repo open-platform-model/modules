@@ -28,8 +28,116 @@ a database in place has to run before that, so the order of the first two is fix
 ## The config file is in memory
 
 `/etc/forgejo/app.ini` is written anew at each start, from the values and the Secret. The file on the
-volume is a link to it. So neither the volume nor a copy of it holds a key.
+volume is a link to it. So neither the volume nor a copy of it holds a key of the Secret.
 
 A volume with a real file there comes from another installation. The pod stops and says so, because
 that file may hold the only copy of its keys. Put its `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET` and
 `LFS_JWT_SECRET` into the Secret, move the file away, and delete the pod.
+
+## When the pod does not start
+
+| What you see | Why, and what to do |
+| --- | --- |
+| `Init:0/1`, and an event `references non-existent secret key` | The Secret lacks the key in the event. Add it, and the pod goes on by itself. |
+| `setup` stops with `... is empty in the Secret`, or with a password that is too short | Correct the Secret. The pod goes on by itself. |
+| `setup` stops with `... is a real file from another installation` | See the section above. |
+| `before-start` fails | Correct `beforeStart.script`, apply, and **delete the pod**. |
+
+Kubernetes does not replace a pod of a StatefulSet that never became ready. So after each corrected value,
+delete the pod by hand. A corrected Secret needs no such step.
+
+The steps below are for an instance `forge` in the namespace `git`, with the claim
+`data-forge-forgejo-0`.
+
+## Save the data
+
+Save two things, and keep them apart:
+
+- **The Secret.** Without the same `SECRET_KEY`, second factors and other values that Forgejo stores
+  encrypted cannot be read any more.
+- **The volume**, with a copy of the database made by SQLite. A plain copy of `data/gitea.db`, taken
+  while Forgejo writes, can be broken. The volume holds private repositories, hashes of passwords and
+  the SSH host key of the forge, so keep a copy as safe as the forge.
+
+This pod writes the copy to `export.db` on the volume, while Forgejo runs. It uses the image of Forgejo
+**with** root rights, because only that one brings `sqlite3`. A `ReadWriteOnce` volume lets two pods in
+only on one node, and `podAffinity` puts them there.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata: {name: forge-export, namespace: git}
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile: {type: RuntimeDefault}
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: forgejo
+              module-instance.opmodel.dev/name: forge
+  containers:
+    - name: export
+      image: codeberg.org/forgejo/forgejo:15.0.15
+      command: [sqlite3, /data/data/gitea.db, ".backup /data/export.db"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: {drop: [ALL]}
+      volumeMounts: [{name: data, mountPath: /data}]
+  volumes:
+    - name: data
+      persistentVolumeClaim: {claimName: data-forge-forgejo-0}
+```
+
+Afterwards copy the volume with the tool of your choice.
+
+## Put a backup back
+
+1. Where the controller runs, set `spec.suspend: true` in the `ModuleInstance`, so that it does not start
+   the pod again. Then stop Forgejo:
+   `kubectl scale statefulset forge-forgejo --namespace git --replicas 0`
+2. Put the saved files back onto the volume, owned by user and group 1000, and the Secret into the
+   namespace.
+3. Make an empty file `.restored` at the top of the volume.
+4. Set this script, take `suspend` away, and apply:
+
+   ```cue
+   beforeStart: script: """
+   	if [ -e .restored ]; then
+   	  rm -f data/gitea.db-wal data/gitea.db-shm
+   	  mv export.db data/gitea.db
+   	  rm .restored
+   	fi
+   	"""
+   ```
+
+The script can stay in the values. **Let it look for the mark and never for `export.db`.** An export
+that lies there since the last backup would otherwise replace the database at the next start.
+
+Repositories and database are not saved at the same moment. A push from that time can be in one and
+not in the other.
+
+## Update Forgejo
+
+A new version of the module can bring a newer Forgejo. `setup` changes the database before the server
+starts, and `kubectl logs forge-forgejo-0 -c setup` shows each step. An older Forgejo cannot read the
+database afterwards, so save the data first. The way back is that backup, with the older version of the
+module.
+
+## Make the volume larger
+
+The storage class has to allow it. Kubernetes refuses a changed claim template, so an apply with
+another `storage.data.size` fails until the StatefulSet is made anew. The claim, its data and the running
+pod stay.
+
+1. `kubectl patch pvc data-forge-forgejo-0 --namespace git --patch '{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'`
+2. Set `storage.data.size: "20Gi"` and apply. OPM refuses it and changes nothing.
+3. `kubectl delete statefulset forge-forgejo --namespace git --cascade=orphan`
+4. Apply once more. The controller does that by itself.

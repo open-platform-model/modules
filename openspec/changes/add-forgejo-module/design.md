@@ -38,7 +38,8 @@ main: forgejo        ports 3000 (web) and 2222 (SSH, when set)
 `secretRef` volumes with `items`, one for the four keys and one for `ADMIN_PASSWORD`. Only `setup`
 mounts the second one. A missing key then stops the pod with an event that names it. This departs
 from "Secrets by reference", which uses `envFrom`: there a missing key does not stop the pod, and
-Forgejo starts with an empty `SECRET_KEY` without a word. The field is `secretName` and not a map of
+Forgejo starts with an empty `SECRET_KEY` without a word. A key that is there and empty passes the mount,
+so `setup` refuses it, and an `ADMIN_PASSWORD` of fewer than 8 characters too. The field is `secretName` and not a map of
 slots, because there is one Secret.
 
 ### Config file in memory
@@ -65,6 +66,19 @@ section are written `_0X2E_` and `_0X2D_`. The defaults of the module stand insi
 can be changed like any other setting. What the module sets itself is refused with `error()` and a
 text that names what to use, because the plain conflict of CUE does not say what to do.
 
+- The refusals hold in capital and small letters, and a section with a capital letter is refused as a
+  whole: the image writes each section in small letters, so `Security` would set `security`.
+- `SSH_PORT` gets its default from `ssh.port` in the component. A default in `#config` that depends on the
+  optional `ssh` reaches the render without a value.
+- `$` is doubled in every text of the End-user, because Kubernetes turns `$$` into `$`, and `$(NAME)` into
+  a variable, in arguments and in the environment.
+
+### Probes and rights
+
+The readiness probe asks `/api/healthz`, which also fails with the database or the cache. A restart mends
+neither, so the liveness probe looks at the port only. The pod gets no Kubernetes token, because
+Forgejo never talks to Kubernetes.
+
 ### Names
 
 Component `forgejo` and volume `data` give the claim `data-<instance>-forgejo-0`. Kubernetes never
@@ -82,6 +96,12 @@ covers the others.
 **Explored**: the image with a read-only root and the config file in memory; a start with no key.
 **Decision**: files from the Secret, config in memory.
 **Rationale**: none of the keys was on the volume. Without `SECRET_KEY` Forgejo started with an empty one and logged nothing.
+
+### Empty values
+**Context**: what Forgejo does with a value that is there and empty.
+**Explored**: `setup` against the image, with an empty `ADMIN_PASSWORD` and an empty `SECRET_KEY`.
+**Decision**: `setup` stops and names the key.
+**Rationale**: Forgejo made an account with admin rights and an empty password, and logged nothing.
 
 ### Update
 **Context**: whether `forgejo migrate` alone is enough.
