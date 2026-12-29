@@ -1,0 +1,51 @@
+# zot deployment notes
+
+## Names that never change
+
+They are fixed by the first version. A later one that changes them cuts an instance off from its data.
+
+| What | Name |
+| --- | --- |
+| Claim | `data-<instance>-zot-0` (volume `data`, component `zot`) |
+| Path of the volume in the pod | `/var/lib/registry` |
+
+- A renamed instance or component starts with a new, empty claim, **and nothing reports it.** The old claim
+  stays with its data.
+- A renamed volume is refused, because Kubernetes never changes a claim template.
+
+## The Secret
+
+| Slot | Default name | Keys | Read by |
+| --- | --- | --- | --- |
+| `secretNames.users` | `<instance>-zot-users` | `htpasswd` | the container `zot`, as a file in `/run/zot/users` |
+
+The steps below are for an instance `images` in the namespace `registry`, with the claim `data-images-zot-0`.
+
+## When something is wrong
+
+| What you see | Why, and what to do |
+| --- | --- |
+| `ContainerCreating`, and an event `secret "..." not found` or `references non-existent secret key` | The Secret or its key is missing. Add it, and the pod goes on by itself. |
+| The registry runs and refuses every login | The Secret is empty, or a password in it is no bcrypt hash. Make the line with `htpasswd -nB`. |
+| Publishing stops with an error of the server | Look whether the volume is full. |
+
+## Change a password, or add a user
+
+Change the Secret. zot reads the file again by itself, within about two minutes: that is how long Kubernetes takes
+to bring it into the pod. A user that is taken out can no longer publish after that. Delete the pod to have it at once.
+
+## Grow the volume
+
+The storage class has to allow it. Kubernetes refuses a changed claim template, so an apply with
+another `storage.data.size` fails until the StatefulSet is made anew. The claim, its data and the running
+pod stay.
+
+1. `kubectl patch pvc data-images-zot-0 --namespace registry --patch '{"spec":{"resources":{"requests":{"storage":"50Gi"}}}}'`
+2. Set `storage.data.size: "50Gi"` and apply. OPM refuses it and changes nothing.
+3. `kubectl delete statefulset images-zot --namespace registry --cascade=orphan`
+4. Apply once more. The controller does that by itself.
+
+## Make room
+
+With `allowDelete: true`, `oras manifest delete registry.example.com/tools/hello:1.0.0` takes a version away. zot frees
+its room by itself some hours later, once nothing else uses the same layers.

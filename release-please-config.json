@@ -100,6 +100,14 @@
       "changelog-path": "CHANGELOG.md",
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
+    },
+    "zot": {
+      "release-type": "simple",
+      "component": "modules/zot",
+      "package-name": "zot",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
     }
   },
   "changelog-sections": [

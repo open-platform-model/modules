@@ -1,0 +1,116 @@
+# zot
+
+[zot](https://zotregistry.dev/), a registry for OCI images and artifacts: container images, OPM and CUE modules,
+Helm charts, or any file. One pod, with all data on one volume. On the OPM v2 line
+(`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path `opmodel.dev/modules/zot@v1`).
+
+- **Default version**: `ghcr.io/project-zot/zot-minimal:v2.1.24`, fixed by digest. The minimal build is the registry
+  alone, without a web page, search or a scanner
+- **Needs**: the opm CLI and the controller 1.5.0 or later, a Platform that serves catalog 5, and a storage class
+
+## Install
+
+### 1. Make the Secret
+
+It holds a line `<user>:<bcrypt hash>` for each user, under the key `htpasswd`, and must exist in the namespace of
+the instance before the apply. Its default name is `<instance>-zot-users`. For an instance `images` in the
+namespace `registry`, with the user `publisher`, this asks for the password:
+
+```bash
+htpasswd -nB publisher > users    # from the package apache2-utils or httpd-tools
+kubectl create secret generic images-zot-users --namespace registry --from-file=htpasswd=users
+rm users
+```
+
+While the Secret or the key is missing, the pod waits, and `kubectl describe pod` names what is missing.
+**A password that is no bcrypt hash lets nobody in, and zot does not say so.** `-B` makes the right one.
+
+### 2. Write the values
+
+```cue
+values: {
+	storage: data: {size: "20Gi", storageClass: "standard"}
+	anonymousRead: true
+}
+```
+
+Apply them as a `ModuleInstance` of the controller, or with the opm CLI.
+
+### 3. Make it reachable
+
+The Service `images-zot` has the port 5000. The module renders no route. This one is for a gateway that ends TLS:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: images, namespace: registry}
+spec:
+  parentRefs: [{name: example-gateway, namespace: gateway-system, sectionName: https}]
+  hostnames: [registry.example.com]
+  rules: [{backendRefs: [{name: images-zot, port: 5000}]}]
+```
+
+`sectionName` names the listener with TLS. **Without it the registry also answers on plain HTTP, and passwords travel
+in clear.** A gateway that cuts long requests or large bodies stops the upload of large layers.
+
+### 4. Publish and fetch
+
+```bash
+oras login registry.example.com --username publisher
+oras push registry.example.com/tools/hello:1.0.0 ./hello.tar.gz
+oras pull registry.example.com/tools/hello:1.0.0
+```
+
+## Who may do what
+
+| | Without a login | Every user of the Secret |
+| --- | --- | --- |
+| Default | nothing | list, fetch, publish, move a tag |
+| `anonymousRead: true` | list, fetch | the same |
+| `allowDelete: true` | | delete too |
+
+All users have the same rights in all repositories. Whoever can publish can also move a tag that is there to
+something else. A client that has to have the very same thing fetches it by its digest.
+
+## Configuration
+
+See `#config` in `module.cue`. A required field has no default.
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `storage.data.size` | required | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
+| `storage.data.storageClass` | required | Storage class of the volume. It cannot change later. |
+| `secretNames.users` | `<instance>-zot-users` | Name of the Secret with the users. |
+| `anonymousRead` | `false` | Everybody who reaches the registry can list and fetch. |
+| `allowDelete` | `false` | Users can delete. Without it the registry only grows. |
+| `resources` | unset | Requests and limits of the container. zot took about 30 MiB of memory at rest. |
+| `image` | zot 2.1.24, minimal | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
+
+## What this module deploys
+
+| Kind | Name | What |
+| --- | --- | --- |
+| StatefulSet | `<instance>-zot` | One pod |
+| PersistentVolumeClaim | `data-<instance>-zot-0` | Everything that was published. It stays when the instance is deleted. |
+| Service | `<instance>-zot` | Port `http` (5000) |
+| ConfigMap | `<instance>-zot-settings-<hash>` | The settings of zot. No password |
+
+It renders no Secret. The pod fits a namespace with the Pod Security level `restricted`: user 10001, no
+capabilities, a read-only root and no Kubernetes token.
+
+### What you can rely on
+
+These stay the same in every version 1.x:
+
+- the names and the port above, except the hash,
+- the labels of the pod: `app.kubernetes.io/name: zot`, `component.opmodel.dev/name: zot` and
+  `module-instance.opmodel.dev/name: <instance>`,
+- user and group 10001,
+- the volume at `/var/lib/registry`, in the layout of OCI, one folder for each repository.
+
+`/readyz` on port 5000 answers 200 without a login while the registry works.
+
+## Limits
+
+- One pod and one disk. The registry is away for some seconds while the pod is replaced.
+- No rights for single users or repositories, no mirror of another registry, no storage in S3, and no backup job.
