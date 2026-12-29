@@ -161,3 +161,4 @@ covers the others.
 - The names that never change, the order of the pod, and why the config file is in memory: `forgejo/DEPLOYMENT_NOTES.md`.
 - What to save, how to copy the database while it runs, and how to put it back: `forgejo/DEPLOYMENT_NOTES.md`.
 - How to grow the volume: `forgejo/DEPLOYMENT_NOTES.md`.
+- Secrets as files, and no default in `#config` that depends on an optional field: `DESIGN_PATTERNS.md`, sections 1 and 6.

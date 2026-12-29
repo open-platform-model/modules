@@ -11,4 +11,5 @@
 ## 2. Durable decisions
 
 - [x] 2.1 Land the names that never change, the order of the pod, the place of the config file, what to save and how to put it back, and how to grow the volume in `forgejo/DEPLOYMENT_NOTES.md`
-- [x] 2.2 `task check` green
+- [x] 2.2 Land the two authoring rules in `DESIGN_PATTERNS.md`
+- [x] 2.3 `task check` green

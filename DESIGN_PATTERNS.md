@@ -146,6 +146,10 @@ if #config.secretNames != _|_ if #config.secretNames.seafileEnv != _|_ {
 
 Removing a secret field and the Secret it fed is a breaking change (`feat!`).
 
+**When the app reads its secrets from files, mount them** with a `secretRef:` volume and one entry in `items` per key.
+A missing key then stops the pod, and the event names it. An empty one does not, so check for it where an empty secret
+is dangerous. `forgejo` is the first module that does both.
+
 **Additive variant: a reference beside the value field.** A module that already takes a secret
 value can add the reference without removing the value, so the change is a `feat` and the path
 major stays. `metallb` (`speaker.memberlistKey` / `speaker.memberlistSecretRef`) is the first
@@ -448,6 +452,10 @@ if #config.gpu.type == "nvidia" if #config.gpu.nvidia != _|_ {
 ```
 
 Chain multiple `if` conditions without `&&` — CUE evaluates them in sequence. This is idiomatic for checking a value type discriminant and then an optional sub-field.
+
+**Never let a default in `#config` depend on an optional field.** `if ssh != _|_ {SSH_PORT: int | *ssh.port}` passes
+`cue vet`, but the field reaches the render without a value, and the error does not name it. Compute such a default in the
+component. `_ownSettings` in `forgejo/components.cue` is an example.
 
 ---
 
