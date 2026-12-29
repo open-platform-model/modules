@@ -85,6 +85,12 @@ claim template, so both names are fixed for good.
 **Decision**: off.
 **Rationale**: by default it asked `version.rustfs.com`. With `RUSTFS_CHECK_UPDATE=false` nothing left the container.
 
+### The way through a gateway
+**Context**: S3 clients sign the host name, and a backup sends large files.
+**Explored**: the module on a cluster behind an Istio gateway with TLS: restic with a file of 3 GiB, two backups, prune, a full check and a restore; the page in a browser; the listener without TLS.
+**Decision**: two plain routes in the README, with `sectionName`.
+**Rationale**: all of it worked, and plain HTTP reached neither the store nor the page.
+
 ### Another path
 **Context**: whether a copy of the disk can be opened somewhere else.
 **Explored**: a snapshot from the middle of a write, opened at another path and at the same one.
