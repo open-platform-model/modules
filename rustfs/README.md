@@ -69,6 +69,9 @@ spec:
 sign the host name, so the gateway must pass it on unchanged. Clients use the path style:
 `https://s3.example.com/<bucket>`.
 
+**The admin login works on port 9000 too,** for all that the page can do, also when the page is off or has no
+route. So whoever reaches the store can try that password: take a long random one, as above.
+
 ## A bucket, and a key that opens only it
 
 An app gets a user of its own and never the admin login.
@@ -120,8 +123,8 @@ bucket. A further key for a bucket that exists is made on the page.
 A bucket can keep every version of an object for a time. An app can then still delete an object, but the
 versions stay. It takes two things: the lock, and a time. **With the lock alone nothing is held back.**
 
-**On the page,** when you make the bucket: switch on `Object Lock` and also `Retention`, with a mode and a
-number of days.
+**On the page,** when you make the bucket: switch on `Object Lock` and also `Retention`, and **change the mode
+to `GOVERNANCE`.** The page has chosen `COMPLIANCE` and 180 days, and nobody can take that back.
 
 **In the script above,** these two lines take the place of `rc mb "store/$bucket"`:
 
@@ -146,7 +149,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `storage.data.storageClass` | required | Storage class of the volume. It cannot change later. |
 | `secretNames.admin` | `<instance>-rustfs-admin` | Name of the Secret with the admin login. |
 | `region` | `us-east-1` | The region that the store names when a client asks. It also takes requests signed for another one. |
-| `console.enabled` | `true` | The web page and its port 9001. |
+| `console.enabled` | `true` | The web page and its port 9001. Off, it does not stop the admin login on port 9000. |
 | `resources` | unset | Requests and limits of the container. RustFS took about 70 MiB of memory at rest and 350 MiB after a backup of 3 GiB. |
 | `image` | RustFS 1.1.0 | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
 

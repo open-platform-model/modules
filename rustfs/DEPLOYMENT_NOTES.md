@@ -9,8 +9,9 @@ They are fixed by the first version. A later one that changes them cuts an insta
 | Claim | `data-<instance>-rustfs-0` (volume `data`, component `rustfs`) |
 | Path of the volume in the pod | `/data` |
 
-- Kubernetes never changes a claim template. A renamed instance, component or volume gets a new,
-  empty claim.
+- A renamed instance or component starts with a new, empty claim, **and nothing reports it.** The old claim
+  stays with its data.
+- A renamed volume is refused, because Kubernetes never changes a claim template.
 - RustFS writes the path of its disk into the data. At another path it does not start and says
   `cannot simultaneously add new pools and remove existing pools`.
 
@@ -28,7 +29,7 @@ They are fixed by the first version. A later one that changes them cuts an insta
 | --- | --- | --- | --- |
 | `secretNames.admin` | `<instance>-rustfs-admin` | `access-key`, `secret-key` | the container `rustfs`, as files in `/run/rustfs/admin` |
 
-The keys are files and not variables, because a missing key then stops the pod. RustFS starts with the
+The keys are files and not variables by `envFrom`, because a missing key then stops the pod. RustFS starts with the
 login from the factory when it finds none.
 
 ## When the pod does not start

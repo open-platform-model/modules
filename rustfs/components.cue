@@ -1,9 +1,9 @@
 // One component, `rustfs`: a StatefulSet with one pod and one claim, and a
 // Service with the ports `s3` and `console`.
 //
-// The claim is `data-<instance>-rustfs-0`. Rename the component or the volume and
-// every instance starts with an empty disk. Mount the volume at another path and
-// RustFS refuses its own data.
+// The claim is `data-<instance>-rustfs-0`. Rename the component and every
+// instance starts with an empty disk, without an error. Kubernetes refuses a
+// renamed volume, and RustFS refuses its own data at another path.
 package rustfs
 
 import (
