@@ -1,0 +1,111 @@
+## Why
+
+The fleet has no module for a git forge, so every installation of Forgejo is a hand-written set of
+manifests. A forge also needs more care than most apps: it stores secrets of its own next to the
+data, it changes its database on an update, and with its default settings anybody can sign up.
+
+## What Changes
+
+**New module directory `forgejo/` (release class `feat:`):**
+
+- One stateful component `forgejo`: StatefulSet with one copy, one claim, a Service and an optional
+  HTTPRoute. The database is SQLite, on the same volume as the repositories.
+- Every password and key comes from one Secret that exists before the apply. The module renders no
+  Secret and takes no value of one.
+- The pod runs its steps in a fixed order: a script of the End-user (optional), the change of the
+  database, the first account (optional), Forgejo.
+- With no `settings`, sign-up is closed, nothing is shown without a login, and Actions and the
+  package registry are off. Any setting of Forgejo can be given by Forgejo's own names.
+- Git over SSH is off until `ssh` is set.
+- Registered in `release-please-config.json` and `.release-please-manifest.json` at `1.0.0`.
+
+Path major: the module publishes as `opmodel.dev/modules/forgejo@v1`. No other train publishes
+this path, so the cross-train major separation rule holds.
+
+**Not included:** other databases, a backup (the README says what to save), runners for Actions,
+passwords for other services such as a mail server, and Service annotations or a load balancer
+class, for which the catalog has no field.
+
+## User stories
+
+- As an End-user, I want a forge from a few values and one Secret, so that I write no manifests.
+- As an End-user, I want an installation without settings to be closed, so that a forgotten line costs a feature and not access.
+- As an End-user, I want the pod to stop and name a missing key, so that Forgejo never runs with an empty one.
+- As an End-user, I want any setting by the name in Forgejo's manual, so that I do not wait for a module release.
+- As an End-user, I want to run a script before Forgejo starts, so that a restored database is in place in time.
+
+## Before / After
+
+**Before**
+
+none
+
+**After**
+
+```cue
+// forgejo/module.cue
+#config: {
+	image: res.#Image & {
+		repository: string | *"codeberg.org/forgejo/forgejo"
+		tag:        string | *"15.0.15-rootless"
+		digest:     string | *"sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507"
+	}
+	hostname!:   string // a DNS name: git.example.com
+	secretName?: string // default <instance>-forgejo
+	admin?: {username!: string, email!: string}
+	ssh?: port: int & >0 & <=65535 | *22
+	storage: data: {size: string | *"10Gi", storageClass!: string & !=""}
+	httpRoute?: {hostnames: [...string] | *[hostname], gatewayRef?: {name: string, namespace?: string}}
+	beforeStart?: script!: string & !=""
+	resources?: res.#ResourceRequirementsSchema
+
+	// Forgejo's own sections and keys, "" for the keys without a section.
+	settings: [section=string]: [key=string]: string | number | bool
+	settings: {
+		server: {
+			ROOT_URL:   string | *"https://\(hostname)/"
+			DOMAIN:     string | *hostname
+			SSH_DOMAIN: string | *hostname
+		}
+		service: {DISABLE_REGISTRATION: bool | *true, REQUIRE_SIGNIN_VIEW: bool | *true}
+		actions: ENABLED:  bool | *false
+		packages: ENABLED: bool | *false
+	}
+	// Refused, each with a text that names the field to use instead: the section `database`;
+	// security.SECRET_KEY, INTERNAL_TOKEN and INSTALL_LOCK; oauth2.JWT_SECRET;
+	// server.LFS_JWT_SECRET, HTTP_PORT, SSH_LISTEN_PORT, START_SSH_SERVER and DISABLE_SSH;
+	// and the _URI forms of the four keys.
+}
+
+// forgejo/components.cue
+#components: forgejo: {
+	bp.#StatefulWorkload, tr.#Expose, tr.#SecurityContext, tr.#GracefulShutdown, tr.#HttpRoute // the last one with httpRoute
+}
+```
+
+Rendered objects for an instance `git`: StatefulSet and Service `git-forgejo`, the claim
+`data-git-forgejo-0` from the claim template, and HTTPRoute `git-forgejo` when `httpRoute` is set.
+The Service has port 80, and `ssh.port` when `ssh` is set.
+
+The Secret:
+
+| Key | Needed | Read by |
+| --- | --- | --- |
+| `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET`, `LFS_JWT_SECRET` | always | setup, forgejo |
+| `ADMIN_PASSWORD` | when `admin` is set | setup |
+
+## Catalog contract
+
+`opmodel.dev/core@v1` v1.2.0 and `opmodel.dev/catalogs/opm@v5` v5.0.0, as in the other modules on
+catalog 5. No `task deps:update` is needed first, and no new catalog member. The module uses
+catalog blueprints and traits only.
+
+## Impact
+
+- `forgejo/`: new, `feat:`. No path major moves, and no other module directory is touched.
+- The End-user needs the opm CLI and the controller 1.5.0 or later, a Platform that serves catalog
+  5, and creates the Secret before the apply.
+
+## Enhancement
+
+None.
