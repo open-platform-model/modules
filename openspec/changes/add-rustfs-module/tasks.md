@@ -1,5 +1,7 @@
 ## 1. rustfs/
 
+Seam: the rendered objects of the module, and the store as its clients reach it.
+
 - [x] 1.1 Scaffold `rustfs/` with `opm mod init opmodel.dev/modules/rustfs@v1`
 - [x] 1.2 Write `module.cue`: `#config` with the defaults and the required disk, and `debugValues`
 - [x] 1.3 Write `components.cue`: the workload with one volume at `/data`, the login as files, the two ports, the probes and the rights
@@ -10,5 +12,7 @@
 
 ## 2. Durable decisions
 
+Seam: none, text only.
+
 - [x] 2.1 Land the names and the path that never change, what the disk needs, how to grow it, how to update, and how to read the data without a cluster in `rustfs/DEPLOYMENT_NOTES.md`
-- [x] 2.2 `task check` green
+- [x] 2.2 `task check` and `opm module publish ./rustfs --dry-run` green

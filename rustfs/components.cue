@@ -20,7 +20,6 @@ import (
 	bp.#StatefulWorkload
 	tr.#Expose
 	tr.#SecurityContext
-	tr.#GracefulShutdown
 	tr.#WorkloadIdentity
 
 	metadata: name: "rustfs"
@@ -31,6 +30,16 @@ import (
 	if #config.secretNames != _|_ if #config.secretNames.admin != _|_ {
 		_adminSecretName: #config.secretNames.admin
 	}
+
+	// RustFS only warns about the login from the factory. Its own script goes on
+	// with `exec`, so the signals of Kubernetes reach the store.
+	_startScript: """
+		if grep -qxE '[[:space:]]*rustfsadmin[[:space:]]*' /run/rustfs/admin/secret-key; then
+		  echo "refused: the secret-key in the Secret is the one from the factory. Put another one there." >&2
+		  exit 1
+		fi
+		exec /etc/rustfs/entrypoint.sh rustfs
+		"""
 
 	// Hoisted conditionals: a guard inside `spec` meets its closedness.
 	if #config.resources != _|_ {
@@ -51,6 +60,7 @@ import (
 			container: {
 				name:  "rustfs"
 				image: #config.image
+				command: ["sh", "-c", _startScript]
 				ports: s3: {name: "s3", targetPort: 9000}
 				env: {
 					RUSTFS_VOLUMES: {name: "RUSTFS_VOLUMES", value: "/data"}
@@ -133,8 +143,5 @@ import (
 
 		// RustFS never talks to Kubernetes, so the pod gets no token.
 		workloadIdentity: {name: "default", automountToken: false}
-
-		// Time for uploads that are running.
-		gracefulShutdown: terminationGracePeriodSeconds: 60
 	}
 }

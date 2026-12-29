@@ -12,7 +12,8 @@ factory, its data must not lie on NFS, and it calls out to the internet at each 
 - One stateful component `rustfs`: StatefulSet with one copy, one claim and a Service with the ports
   `s3` (9000) and `console` (9001).
 - The admin login comes from one Secret that exists before the apply. The module renders no Secret
-  and takes no value of one. While the Secret or a key in it is missing, the pod does not start.
+  and takes no value of one. While the Secret or a key in it is missing, the pod does not start, and
+  neither with the password from the factory.
 - The version check of RustFS, which asks `version.rustfs.com` at each start, is off.
 - The pod fits the Pod Security level `restricted`, with a read-only root.
 - Registered in `release-please-config.json` and `.release-please-manifest.json` at `1.0.0`.
@@ -58,7 +59,7 @@ none
 
 // rustfs/components.cue
 #components: rustfs: {
-	bp.#StatefulWorkload, tr.#Expose, tr.#SecurityContext, tr.#GracefulShutdown, tr.#WorkloadIdentity
+	bp.#StatefulWorkload, tr.#Expose, tr.#SecurityContext, tr.#WorkloadIdentity
 }
 ```
 

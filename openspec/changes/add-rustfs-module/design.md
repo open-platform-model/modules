@@ -24,6 +24,17 @@ event that names it. This departs from "Secrets by reference", which uses `envFr
 key does not stop the pod, and RustFS starts with `rustfsadmin` as name and password. An empty key
 passes the mount, and the image itself refuses it.
 
+```cue
+volumes: admin: secretRef: {
+	name: _adminSecretName // "<instance>-rustfs-admin", or secretNames.admin
+	items: [{key: "access-key", path: "access-key"}, {key: "secret-key", path: "secret-key"}]
+	defaultMode: 0o440
+}
+```
+
+RustFS only warns when the Secret holds `rustfsadmin`. So a line of shell looks at the secret key, stops the
+pod when it is that one, and hands over to the script of the image with `exec`.
+
 ### One copy
 
 `scaling: count: 1`, and no field for more. Two pods on one disk destroy it, and several servers need
@@ -33,6 +44,10 @@ another layout of the disks. A StatefulSet stops the old pod before it starts th
 
 The volume is always at `/data`, and there is no field for it. RustFS writes the path into its data
 and refuses to start when the same data are at another one.
+
+```cue
+container: volumeMounts: data: _volumes.data & {mountPath: "/data"}
+```
 
 ### The disk
 
@@ -59,6 +74,11 @@ Logs go to the output of the container. `/tmp` is an `emptyDir`. The root is rea
 
 The readiness probe asks `/health/ready`. The liveness probe looks at the port only, because a restart
 mends no disk. The pod gets no Kubernetes token.
+
+### Stopping
+
+RustFS ends running requests for 10 seconds and then cuts them, and no setting changes that. The 30 seconds
+of Kubernetes are enough, so the module sets no other time.
 
 ### Names
 
@@ -101,7 +121,7 @@ claim template, so both names are fixed for good.
 
 - [The storage class makes an NFS volume] -> the README says so before the first step.
 - [Kubernetes sets the group of every file at each start of the pod, which takes long with millions of objects] -> `DEPLOYMENT_NOTES.md` says so, and that the class can avoid it.
-- [Somebody writes `rustfsadmin` into the Secret] -> RustFS starts and warns in its log. The README gives a command that makes a random one.
+- [The start script relies on `/etc/rustfs/entrypoint.sh` of the image] -> `#config.image` says so.
 - [A newer image changes the data, and the older one cannot read them] -> `DEPLOYMENT_NOTES.md` says to save the disk first.
 
 ## Durable decisions

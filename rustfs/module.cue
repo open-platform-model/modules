@@ -29,7 +29,7 @@ metadata: {
 #config: {
 	// RustFS's own image. The module relies on its user id, its start script and
 	// its paths. A newer RustFS may change the data, and an older one may not
-	// read them afterwards.
+	// read them afterwards. The digest decides over the tag: give both.
 	image: res.#Image & {
 		repository: string | *"rustfs/rustfs"
 		tag:        string | *"1.1.0"
@@ -38,8 +38,9 @@ metadata: {
 
 	// Names of Secrets that exist before the apply. `admin` holds the admin login
 	// under the keys `access-key` and `secret-key`, default `<instance>-rustfs-admin`.
-	// While the Secret or a key is missing, the pod does not start.
-	secretNames?: admin?: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+	// While the Secret or a key is missing, the pod does not start, and neither
+	// with `rustfsadmin` as the secret key, which RustFS has from the factory.
+	secretNames?: admin?: string & strings.MaxRunes(253) & =~#"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"#
 
 	// The volume with everything that RustFS stores, its users and keys too. The
 	// class must give a block device, best with XFS, and never NFS. Kubernetes
