@@ -54,6 +54,17 @@ slots, because there is one Secret.
   `setup` MUST stop there, and say so, instead of replacing it.
 - The rest of `custom/` stays on the volume, so files that an End-user puts there are used.
 
+Forgejo's own way is to write two more private keys to the volume, also with OAuth2 and Actions unused.
+Two defaults in `settings` prevent it:
+
+- `oauth2.JWT_SIGNING_ALGORITHM` is `HS256`, which signs with `JWT_SECRET`. With `RS256`, who holds a copy of
+  the volume can sign a token for an account that uses such a login. Some programs accept only `RS256`,
+  so the End-user can set it.
+- `actions.ID_TOKEN_SIGNING_PRIVATE_KEY_FILE` lies in memory. The key is new at each start of the pod, and a
+  service that checks such a token fetches the public half again.
+
+The SSH host key stays on the volume. A new one at each start would make every client refuse the forge.
+
 ### First account
 
 With `admin`, `setup` makes one account with admin rights when the database holds no account at all,
@@ -79,6 +90,16 @@ The readiness probe asks `/api/healthz`, which also fails with the database or t
 neither, so the liveness probe looks at the port only. The pod gets no Kubernetes token, because
 Forgejo never talks to Kubernetes.
 
+### Route
+
+The rule asks for no time limit (`timeouts.request: "0s"`). Gateways have limits of their own, and Envoy Gateway
+ends a request after 15 seconds, which breaks each larger clone, push and download.
+
+### Image
+
+The digest is a default only together with the default tag. Otherwise another `tag` would show in the pod while
+the digest still brings the old Forgejo.
+
 ### Names
 
 Component `forgejo` and volume `data` give the claim `data-<instance>-forgejo-0`. Kubernetes never
@@ -103,6 +124,12 @@ covers the others.
 **Decision**: `setup` stops and names the key.
 **Rationale**: Forgejo made an account with admin rights and an empty password, and logged nothing.
 
+### Time limit of the route
+**Context**: a clone of 400 MB over a line of 60 Mbit/s, through Envoy Gateway.
+**Explored**: the route without a time limit of its own, and with `timeouts.request: "0s"`.
+**Decision**: `0s`.
+**Rationale**: without it the clone ended with HTTP 504 after 18 seconds. With it, it went through in 77.
+
 ### Update
 **Context**: whether `forgejo migrate` alone is enough.
 **Explored**: a volume of 13.0.0, changed by `forgejo migrate` of 15.0.15 before the server started.
@@ -113,6 +140,8 @@ covers the others.
 
 - [A misspelled setting does nothing, and neither OPM nor Forgejo says so] -> the README says how to look at the config in use.
 - [`SECRET_KEY` is lost] -> second factors have to be set up again. The README says to keep the Secret apart from the volume, and that a restore needs both.
+- [The first account that signs up on an empty forge gets admin rights, whoever it is. Forgejo does that itself] -> the README says to make an account before sign-up is opened.
+- [A change of the database that is killed can leave a database that no Forgejo reads] -> nothing in the pod has a time limit before the server, and the notes say never to delete the pod then.
 - [`/metrics` switched on without a token is readable by everybody who reaches the page] -> the README says so.
 - [A newer image changes the database, and the older one cannot read it] -> `DEPLOYMENT_NOTES.md` says to save the volume first.
 

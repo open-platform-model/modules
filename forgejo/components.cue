@@ -142,6 +142,9 @@ import (
 				data: _mounts.data
 				tmp:  _mounts.tmp
 			}
+			if #config.resources != _|_ {
+				resources: #config.resources
+			}
 		}]
 	}
 
@@ -175,6 +178,7 @@ import (
 
 	// Hoisted conditionals: a guard inside `spec` meets its closedness.
 	if #config.resources != _|_ {
+		_setup: resources: #config.resources
 		spec: statefulWorkload: container: resources: #config.resources
 	}
 	if #config.ssh != _|_ {
@@ -187,6 +191,9 @@ import (
 			rules: [{
 				matches: [{path: {type: "PathPrefix", value: "/"}}]
 				backendPort: 80
+				// No time limit. A gateway may have one of its own, Envoy Gateway 15
+				// seconds, and a clone or a push that takes longer breaks off.
+				timeouts: request: "0s"
 			}]
 		}
 	}

@@ -23,7 +23,7 @@ Path major: the module publishes as `opmodel.dev/modules/forgejo@v1`. No other t
 this path, so the cross-train major separation rule holds.
 
 **Not included:** other databases, a backup (the README says what to save), runners for Actions,
-passwords for other services such as a mail server, and Service annotations or a load balancer
+passwords for other services such as a mail server, a route for an address below a path, and Service annotations or a load balancer
 class, for which the catalog has no field.
 
 ## User stories
@@ -48,16 +48,16 @@ none
 	image: res.#Image & {
 		repository: string | *"codeberg.org/forgejo/forgejo"
 		tag:        string | *"15.0.15-rootless"
-		digest:     string | *"sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507"
+		digest:     string | *"sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507" // "" with another tag
 	}
 	hostname!:   string // a DNS name: git.example.com
 	secretName?: string // default <instance>-forgejo
-	admin?: {username!: string, email!: string}
+	admin?: {username!: string, email!: string} // not `admin` or `user`, which Forgejo keeps for itself
 	ssh?: port: int & >0 & <=65535 | *22
 	storage: data: {size: string | *"10Gi", storageClass!: string & !=""}
 	httpRoute?: {hostnames: [...string] | *[hostname], gatewayRef?: {name: string, namespace?: string}}
 	beforeStart?: script!: string & !=""
-	resources?: res.#ResourceRequirementsSchema
+	resources?: res.#ResourceRequirementsSchema // for each container of the pod
 
 	// Forgejo's own sections and keys, "" for the keys without a section.
 	settings: [section=string]: [key=string]: string | number | bool
@@ -68,18 +68,20 @@ none
 			SSH_DOMAIN: string | *hostname
 		}
 		service: {DISABLE_REGISTRATION: bool | *true, REQUIRE_SIGNIN_VIEW: bool | *true}
-		actions: ENABLED:  bool | *false
+		actions: {ENABLED: bool | *false, ID_TOKEN_SIGNING_PRIVATE_KEY_FILE: string | *"/etc/forgejo/actions-id-token.pem"}
 		packages: ENABLED: bool | *false
+		oauth2: JWT_SIGNING_ALGORITHM: string | *"HS256"
 	}
-	// Refused, each with a text that names the field to use instead: the section `database`;
+	// Refused, each with a text that says what to do instead: the section `database`;
 	// security.SECRET_KEY, INTERNAL_TOKEN and INSTALL_LOCK; oauth2.JWT_SECRET;
 	// server.LFS_JWT_SECRET, HTTP_PORT, SSH_LISTEN_PORT, START_SSH_SERVER and DISABLE_SSH;
-	// and the _URI forms of the four keys.
+	// the _URI forms of the four keys, and the __FILE form of each. In capital and small letters.
 }
 
 // forgejo/components.cue
 #components: forgejo: {
-	bp.#StatefulWorkload, tr.#Expose, tr.#SecurityContext, tr.#GracefulShutdown, tr.#HttpRoute // the last one with httpRoute
+	bp.#StatefulWorkload, tr.#Expose, tr.#SecurityContext, tr.#GracefulShutdown, tr.#WorkloadIdentity
+	tr.#HttpRoute // with httpRoute
 }
 ```
 

@@ -30,18 +30,37 @@ a database in place has to run before that, so the order of the first two is fix
 `/etc/forgejo/app.ini` is written anew at each start, from the values and the Secret. The file on the
 volume is a link to it. So neither the volume nor a copy of it holds a key of the Secret.
 
+Forgejo's own way is to write two more private keys to the volume. The defaults of the module prevent
+both: OAuth2 signs with `JWT_SECRET` (`JWT_SIGNING_ALGORITHM: "HS256"`), and the key for the identity of
+Actions jobs lies in memory, new at each start of the pod.
+
 A volume with a real file there comes from another installation. The pod stops and says so, because
 that file may hold the only copy of its keys. Put its `SECRET_KEY`, `INTERNAL_TOKEN`, `JWT_SECRET` and
-`LFS_JWT_SECRET` into the Secret, move the file away, and delete the pod.
+`LFS_JWT_SECRET` into the Secret, move the file away, and delete the pod. No shell reaches the volume while
+the pod stops, so let the script do it once:
+
+```cue
+beforeStart: script: "[ -L custom/conf/app.ini ] || mv custom/conf/app.ini old-app.ini"
+```
+
+The old file still holds the keys, so delete `old-app.ini` when the forge runs. When its `SECRET_KEY` is
+empty, make a new one. Accounts and repositories stay, but every second factor has to be set up again:
+`forgejo admin user reset-mfa --username <name>` in the pod takes the old one away.
 
 ## When the pod does not start
 
 | What you see | Why, and what to do |
 | --- | --- |
-| `Init:0/1`, and an event `references non-existent secret key` | The Secret lacks the key in the event. Add it, and the pod goes on by itself. |
+| `Init:0/1` or `Init:0/2`, and an event `secret "..." not found` | There is no Secret of that name in the namespace. Make it, and the pod goes on by itself. |
+| The same, and an event `references non-existent secret key` | The Secret lacks the key in the event. Add it, and the pod goes on by itself. |
 | `setup` stops with `... is empty in the Secret`, or with a password that is too short | Correct the Secret. The pod goes on by itself. |
 | `setup` stops with `... is a real file from another installation` | See the section above. |
+| `setup` stops with `name is reserved` | Forgejo keeps that name for itself, such as `admin`. Take another `admin.username`, apply, and **delete the pod**. |
+| `setup` fails again and again with `no such column` | A change of the database was cut off. Put the backup back. |
 | `before-start` fails | Correct `beforeStart.script`, apply, and **delete the pod**. |
+
+**Never delete the pod while `setup` changes the database.** A change that is cut off can leave a database that
+no Forgejo reads. `kubectl logs` of `setup` ends with `the database is ready` when it is over.
 
 Kubernetes does not replace a pod of a StatefulSet that never became ready. So after each corrected value,
 delete the pod by hand. A corrected Secret needs no such step.
@@ -56,8 +75,8 @@ Save two things, and keep them apart:
 - **The Secret.** Without the same `SECRET_KEY`, second factors and other values that Forgejo stores
   encrypted cannot be read any more.
 - **The volume**, with a copy of the database made by SQLite. A plain copy of `data/gitea.db`, taken
-  while Forgejo writes, can be broken. The volume holds private repositories, hashes of passwords and
-  the SSH host key of the forge, so keep a copy as safe as the forge.
+  while Forgejo writes, can be broken. The volume holds private repositories, hashes of passwords and,
+  with `ssh`, the SSH host key in `ssh/gitea.rsa`, so keep a copy as safe as the forge.
 
 This pod writes the copy to `export.db` on the volume, while Forgejo runs. It uses the image of Forgejo
 **with** root rights, because only that one brings `sqlite3`. A `ReadWriteOnce` volume lets two pods in
@@ -96,6 +115,9 @@ spec:
       persistentVolumeClaim: {claimName: data-forge-forgejo-0}
 ```
 
+The pod runs once. **Before the next save, delete it:** `kubectl delete pod forge-export --namespace git`. Else
+nothing runs, and `export.db` stays the old one.
+
 Afterwards copy the volume with the tool of your choice.
 
 ## Put a backup back
@@ -127,7 +149,7 @@ not in the other.
 ## Update Forgejo
 
 A new version of the module can bring a newer Forgejo. `setup` changes the database before the server
-starts, and `kubectl logs forge-forgejo-0 -c setup` shows each step. An older Forgejo cannot read the
+starts, and `kubectl logs --namespace git forge-forgejo-0 -c setup` shows each step. An older Forgejo cannot read the
 database afterwards, so save the data first. The way back is that backup, with the older version of the
 module.
 
@@ -138,6 +160,8 @@ another `storage.data.size` fails until the StatefulSet is made anew. The claim,
 pod stay.
 
 1. `kubectl patch pvc data-forge-forgejo-0 --namespace git --patch '{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'`
-2. Set `storage.data.size: "20Gi"` and apply. OPM refuses it and changes nothing.
+2. Set `storage.data.size: "20Gi"` and apply. OPM refuses it and changes nothing. The opm CLI also warns not to
+   delete the StatefulSet yet, because an application can start on a new, empty disk. Here it cannot: the claim
+   keeps its name.
 3. `kubectl delete statefulset forge-forgejo --namespace git --cascade=orphan`
 4. Apply once more. The controller does that by itself.

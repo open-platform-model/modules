@@ -32,11 +32,15 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 #config: {
 	// Forgejo's image without root rights. The module relies on the user id,
 	// the paths and the start script of this image. A newer Forgejo changes the
-	// database, and an older one cannot read it afterwards.
+	// database, and an older one cannot read it afterwards. The digest belongs to
+	// the default tag, so another tag has none until you set one.
 	image: res.#Image & {
 		repository: string | *"codeberg.org/forgejo/forgejo"
 		tag:        string | *"15.0.15-rootless"
-		digest:     string | *"sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507"
+		digest: string | *[
+			if tag == "15.0.15-rootless" {"sha256:976f532ed1953db0464b45f7efacaf5a28da77b57cd2ce56fb5c00a4bc2d8507"},
+			"",
+		][0]
 	}
 
 	// Host name of the forge. The web address `https://<hostname>/`, the SSH
@@ -50,9 +54,10 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 
 	// First account, with admin rights. Made only while the forge has no
 	// account, and Forgejo asks for a new password at the first login. Without
-	// `admin` the module makes none.
+	// `admin` the module makes none. The pattern leaves out two names that Forgejo
+	// keeps for itself.
 	admin?: {
-		username!: string & !=""
+		username!: string & !="" & !~"^(?i:admin|user)$"
 		email!:    string & !=""
 	}
 
@@ -77,12 +82,14 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	}
 
 	// A shell script that runs before anything touches the database, for example
-	// to put a restored one in place. It runs at EVERY start, so it looks for its
-	// own reason to act. It runs with `sh -e` in /var/lib/gitea, with the image and
+	// to put a restored one in place. It runs at EVERY start of the pod, so it looks
+	// for its own reason to act. It runs with `sh -e` in /var/lib/gitea, with the image and
 	// the user of Forgejo, and does not see the Secret. When it fails, Forgejo
 	// does not start.
 	beforeStart?: script!: string & !=""
 
+	// Requests and limits of each container of the pod, also of the two steps
+	// before the start.
 	resources?: res.#ResourceRequirementsSchema
 
 	// Settings of Forgejo by Forgejo's own names: section, then key. The section
@@ -102,16 +109,24 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 			DISABLE_REGISTRATION: bool | *true
 			REQUIRE_SIGNIN_VIEW:  bool | *true
 		}
-		actions: ENABLED:  bool | *false
+		actions: {
+			ENABLED: bool | *false
+			// In memory and new at each start of the pod, so that no copy of the volume
+			// can sign as a job of this forge.
+			ID_TOKEN_SIGNING_PRIVATE_KEY_FILE: string | *"/etc/forgejo/actions-id-token.pem"
+		}
 		packages: ENABLED: bool | *false
+		// Signs with JWT_SECRET of the Secret. With RS256, Forgejo's own default, it
+		// signs with a key that it writes to the volume.
+		oauth2: JWT_SIGNING_ALGORITHM: string | *"HS256"
 
 		// Refused: what the module sets itself. (?i), because the image writes each
 		// section in small letters and Forgejo ignores a key in small letters.
 		[=~"[A-Z]"]:      error("write the name of the section in small letters")
-		[=~"^database$"]: error("the section database is refused: the module keeps an SQLite database on its volume")
+		[=~"^database$"]: error("the section database is refused: leave it out, the module keeps an SQLite database on its volume")
 		security: {
 			[=~"(?i)^(SECRET_KEY|INTERNAL_TOKEN)(_URI)?(__FILE)?$"]: error("this key is refused here: put it into the Secret (secretName)")
-			[=~"(?i)^INSTALL_LOCK(__FILE)?$"]:                       error("INSTALL_LOCK is refused: the module always sets it, so that nobody meets the install page")
+			[=~"(?i)^INSTALL_LOCK(__FILE)?$"]:                       error("INSTALL_LOCK is refused: leave it out, the module always sets it, so that nobody meets the install page")
 		}
 		oauth2: [=~"(?i)^JWT_SECRET(_URI)?(__FILE)?$"]: error("this key is refused here: put it into the Secret (secretName)")
 		server: {

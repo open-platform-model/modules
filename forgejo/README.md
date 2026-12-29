@@ -33,12 +33,13 @@ kubectl create secret generic forge-forgejo --namespace git \
 | --- | --- |
 | `SECRET_KEY` | Encrypts what Forgejo stores in the database, such as second factors. Keep a copy: a restored volume needs the same one. |
 | `INTERNAL_TOKEN` | Between the parts of Forgejo. |
-| `JWT_SECRET` | Signs the tokens of OAuth2. |
+| `JWT_SECRET` | Signs the tokens of OAuth2 and OpenID Connect. |
 | `LFS_JWT_SECRET` | Signs the tokens of Git LFS. |
 | `ADMIN_PASSWORD` | Only with `admin`. The password for the first login, 8 characters or more. |
 
-While the Secret or a key is missing, the pod does not start, and `kubectl describe pod` names the key.
-When a key is empty, `setup` stops, and `kubectl logs forge-forgejo-0 -c setup` names it.
+While the Secret or a key is missing, the pod does not start, and
+`kubectl describe pod --namespace git forge-forgejo-0` names the key. When a key is empty, or the password too
+short, `setup` stops, and `kubectl logs --namespace git forge-forgejo-0 -c setup` names it.
 
 ### 2. Write the values
 
@@ -55,8 +56,16 @@ Apply them as a `ModuleInstance` of the controller, or with the opm CLI.
 
 ### 3. Log in
 
-Open `https://git.example.com/` and log in as `alice` with `ADMIN_PASSWORD`. Forgejo asks for a new
-password. From then on the one in the Secret opens nothing, and a change of it does nothing.
+This shows the password:
+
+```bash
+kubectl get secret forge-forgejo --namespace git -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d
+```
+
+Open `https://git.example.com/` and log in as `alice` with it. Forgejo asks for a new password. Take another
+one: Forgejo accepts the old one again. From then on the one in the Secret opens nothing, and a change of it
+does nothing. The key `ADMIN_PASSWORD` has to stay in the Secret as long as `admin` is set, or the next
+pod does not start.
 
 The module makes this account only while the forge has no account at all. Without `admin` it makes
 none. Then make one in the pod:
@@ -66,19 +75,24 @@ kubectl exec --namespace git forge-forgejo-0 -- \
   forgejo admin user create --admin --username alice --email alice@example.com --random-password
 ```
 
+**Do that before you open sign-up.** The first account that signs up on an empty forge gets admin rights,
+whoever it is.
+
 ## Closed by default
 
 | What | Default | Open it with |
 | --- | --- | --- |
 | Pages and API without a login | off | `settings: service: REQUIRE_SIGNIN_VIEW: false` |
-| Sign-up | off | `settings: service: DISABLE_REGISTRATION: false` |
+| Sign-up | off | `settings: service: DISABLE_REGISTRATION: false`. **On a forge without an account, the first stranger becomes its administrator.** |
 | Git over SSH | off | `ssh: {}` |
 | Actions | off | `settings: actions: ENABLED: true`. The module brings no runner. |
 | Packages and container images | off | `settings: packages: ENABLED: true` |
+| Git LFS | off | `settings: server: LFS_START_SERVER: true` |
 | `/metrics` | off | `settings: metrics: ENABLED: true`. **Everybody who reaches the page can then read it.** |
 
 Without a login, a visitor sees the welcome page and the login page, with the name of the forge and
-the version of Forgejo, and nothing of what is in it.
+the version of Forgejo. Forgejo also answers whether an account of a given name exists, and shows its
+picture. Repositories, profiles and the API need a login.
 
 ## Configuration
 
@@ -90,12 +104,12 @@ See `#config` in `module.cue`. A required field has no default.
 | `storage.data.storageClass` | required | Storage class of the volume. It cannot change later. |
 | `storage.data.size` | `10Gi` | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
 | `secretName` | `<instance>-forgejo` | Name of the Secret. |
-| `admin` | unset | `username` and `email` of the first account, with admin rights. |
+| `admin` | unset | `username` and `email` of the first account, with admin rights. Forgejo keeps some names for itself, such as `admin`. |
 | `ssh` | unset | `ssh: {}` switches git over SSH on. `ssh.port` (default `22`) is the port of the Service, and of the clone address. |
-| `httpRoute` | unset | Gateway API HTTPRoute for the web pages: `hostnames` (default: `hostname`) and an optional `gatewayRef`. |
+| `httpRoute` | unset | Gateway API HTTPRoute for the web pages and git over HTTPS: `hostnames` (default: `hostname`) and `gatewayRef`. Without `gatewayRef` the route belongs to no gateway. It asks the gateway for no time limit, so that a large clone or push does not break off. |
 | `beforeStart.script` | unset | Shell script that runs before anything touches the database. See [below](#a-script-before-the-start). |
-| `resources` | unset | Requests and limits of the container. An idle forge takes about 120 MiB of memory. |
-| `image` | Forgejo 15.0.15, rootless | `repository`, `tag`, `digest`, `pullPolicy`. The module needs the rootless image. |
+| `resources` | unset | Requests and limits of each container of the pod. An idle forge takes about 120 MiB of memory. |
+| `image` | Forgejo 15.0.15, rootless | `repository`, `tag`, `digest`, `pullPolicy`. The module needs a rootless image. The default digest belongs to the default tag: with another `tag`, set its `digest` too to keep it fixed. |
 | `settings` | see above | Every other setting of Forgejo. |
 
 ### Settings by Forgejo's own names
@@ -114,9 +128,14 @@ settings: {
 ```
 
 - **A misspelled name does nothing, and nobody reports it.** This shows one section as Forgejo reads
-  it: `kubectl exec forge-forgejo-0 -- sed -n '/^\[service\]/,/^\[/p' /etc/forgejo/app.ini`. The
+  it: `kubectl exec --namespace git forge-forgejo-0 -- sed -n '/^\[service\]/,/^\[/p' /etc/forgejo/app.ini`. The
   sections `security`, `server` and `oauth2` hold the keys of the Secret, so do not print those.
 - **Write no password into `settings`.** The values are stored in the cluster in clear.
+- **An address below a path,** such as `https://example.com/git/`, needs an HTTPRoute of your own that takes
+  the path away before it reaches the Service. Set `ROOT_URL`, and leave `httpRoute` out.
+- **Log in to other programs with this forge** (OpenID Connect): some programs accept only RS256. Set
+  `oauth2: JWT_SIGNING_ALGORITHM: "RS256"`. Forgejo then keeps the key on the volume, in `jwt/private.pem`,
+  and who has a copy of it can act as an account that uses such a login.
 - The module sets some settings itself and refuses them here: the section `database`, the four keys of
   the Secret, `INSTALL_LOCK`, `HTTP_PORT`, `SSH_LISTEN_PORT`, `START_SSH_SERVER` and `DISABLE_SSH`. The error
   says what to use instead.
@@ -137,8 +156,8 @@ For a Service of another kind, such as a load balancer, make your own with the l
 ### A script before the start
 
 `beforeStart.script` runs with `sh -e` in `/var/lib/gitea`, with the image and the user of Forgejo. It
-does not see the Secret. When it fails, Forgejo does not start. **It runs at every start**, so it has to
-look for its own reason to act. See [Put a backup back](DEPLOYMENT_NOTES.md#put-a-backup-back).
+does not see the Secret. When it fails, Forgejo does not start. **It runs at every start of the pod**, so
+it has to look for its own reason to act. See [Put a backup back](DEPLOYMENT_NOTES.md#put-a-backup-back).
 
 ## What this module deploys
 
@@ -177,5 +196,6 @@ Two rules:
 ## Limits
 
 - One pod, because SQLite and the volume allow no second one. The page is away while the pod is
-  replaced.
+  replaced. Afterwards everybody who did not tick "Remember this device" has to log in again.
+  `settings: session: PROVIDER: "file"` keeps the sessions on the volume.
 - No PostgreSQL, no MySQL, no runner for Actions and no backup job.
