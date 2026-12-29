@@ -18,6 +18,7 @@ metadata: {
 	description: "RustFS - S3 object store with a web page, on one volume"
 }
 
-#config: {}
+// Open until the fields are written: any value passes, and nothing is rendered from it.
+#config: {...}
 
 debugValues: {}
