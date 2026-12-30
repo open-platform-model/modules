@@ -1,0 +1,75 @@
+// Package zot defines the zot module: a registry for OCI images and artifacts.
+//
+// - module.cue:     metadata and config schema
+// - components.cue: the one component, `zot`
+//
+// One pod with one volume. No password passes through the module: the users and
+// the hashes of their passwords come from a Secret that exists before the apply.
+//
+// Upstream: https://zotregistry.dev
+package zot
+
+import (
+	"strings"
+	id "opmodel.dev/modules/zot/identity"
+	m "opmodel.dev/core@v1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+)
+
+m.#Module
+
+metadata: {
+	name:        "zot"
+	modulePath:  id.ModulePath
+	version:     id.Version
+	description: "zot - registry for OCI images and artifacts, on one volume"
+}
+
+#config: {
+	// The minimal build of zot: the registry, without page, search and scanner.
+	// The digest decides over the tag: give both.
+	image: res.#Image & {
+		repository: string | *"ghcr.io/project-zot/zot-minimal"
+		tag:        string | *"v2.1.24"
+		digest:     string | *"sha256:a28ce4b659c680e367de58595122805028b6d73b5487fb48c7219b46f6a82430"
+	}
+
+	// Names of Secrets that exist before the apply. `users` holds the key
+	// `htpasswd` with a line `<user>:<bcrypt hash>` for each user, default
+	// `<instance>-zot-users`. While the Secret or the key is missing, the pod does
+	// not start. A password that is no bcrypt hash lets nobody in.
+	secretNames?: users?: string & strings.MaxRunes(253) & =~#"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"#
+
+	// The volume with everything that is published. Kubernetes never changes the
+	// claim template: DEPLOYMENT_NOTES.md says how it grows.
+	storage: data: {
+		size!:         string & !=""
+		storageClass!: string & !=""
+	}
+
+	// Everybody who reaches the registry can list and fetch, without a login.
+	// Publishing always takes one.
+	anonymousRead: bool | *false
+
+	// Every user can delete. Without it a registry only grows.
+	allowDelete: bool | *false
+
+	resources?: res.#ResourceRequirementsSchema
+}
+
+// debugValues exercises the full #config surface for local `cue vet`. It holds
+// the name of a Secret and no secret value.
+debugValues: {
+	image: pullPolicy:  "IfNotPresent"
+	secretNames: users: "debug-zot-users"
+	storage: data: {
+		size:         "10Gi"
+		storageClass: "standard"
+	}
+	anonymousRead: true
+	allowDelete:   true
+	resources: {
+		requests: {cpu: "50m", memory: "64Mi"}
+		limits: {memory: "512Mi"}
+	}
+}
