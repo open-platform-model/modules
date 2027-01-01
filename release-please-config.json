@@ -61,6 +61,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "lldap": {
+      "release-type": "simple",
+      "component": "modules/lldap",
+      "package-name": "lldap",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "metallb": {
       "release-type": "simple",
       "component": "modules/metallb",
