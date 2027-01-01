@@ -93,7 +93,7 @@ Nobody can use a service until it stands in `clients`, and then only the people 
    | Issuer | `https://login.example.com` |
    | Discovery | `https://login.example.com/.well-known/openid-configuration` |
    | Client id | the name in `clients`, here `chat` |
-   | Client secret | the secret of step 1, sent as `client_secret_basic` |
+   | Client secret | the secret of step 1, sent as `client_secret_basic`. A service that sends it as `client_secret_post` gets `secretIn: "form"` |
    | Scopes | `openid profile email groups` |
 
 The service itself has to reach `https://login.example.com` too, not only the browser. The name has to lead to the same gateway from
@@ -133,7 +133,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `storage.data.size` | `1Gi` | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
 | `secretName` | `<instance>-authelia` | Name of the Secret. |
 | `smtp` | unset | `address`, `sender` and `username` of the mail server. See [Mail](#mail). |
-| `clients` | `{}` | The services, by client id: `redirectURIs`, `group`, `secondFactor` (default `true`) and `secretHash`. |
+| `clients` | `{}` | The services, by client id: `redirectURIs`, `group`, `secondFactor` (default `true`), `secretHash`, and `secretIn`: whether the service sends its secret in the `header` (default) or in the `form`. Authelia refuses the other one. |
 | `httpRoute` | unset | Gateway API HTTPRoute for the login page: `hostnames` (default: `hostname`) and `gatewayRef`. Without `gatewayRef` the route belongs to no gateway. |
 | `beforeStart.script` | unset | Shell script that runs with `sh -e` in `/data` before anything touches the database. It runs at every start and does not see the Secret. When it fails, Authelia does not start. |
 | `resources` | unset | Requests and limits of each container of the pod. Authelia takes about 65 MiB of memory, and more for a moment at each sign-in. |

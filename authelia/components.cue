@@ -117,7 +117,7 @@ import (
 					authorization_policy: name
 					consent_mode:         "implicit"
 					scopes: ["openid", "profile", "email", "groups"]
-					token_endpoint_auth_method: "client_secret_basic"
+					token_endpoint_auth_method: {header: "client_secret_basic", form: "client_secret_post"}[c.secretIn]
 				}]
 			}
 		}

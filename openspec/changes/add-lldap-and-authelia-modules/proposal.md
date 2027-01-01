@@ -74,7 +74,7 @@ none
 	secretName?:   string // default <instance>-authelia
 	ldap: {address!: string, baseDN!: string, user!: string, implementation: string | *"lldap"}
 	smtp?: {address!: string, sender!: string, username!: string} // without it, mails go into a file in the pod
-	clients: [id=string]: {redirectURIs!: [...string], group!: string, secondFactor: bool | *true, secretHash!: string}
+	clients: [id=string]: {redirectURIs!: [...string], group!: string, secondFactor: bool | *true, secretHash!: string, secretIn: "form" | *"header"}
 	storage: data: {size: string | *"1Gi", storageClass!: string & !=""}
 	httpRoute?: {hostnames: [...string] | *[hostname], gatewayRef?: {name: string, namespace?: string}}
 	beforeStart?: script!: string & !=""
