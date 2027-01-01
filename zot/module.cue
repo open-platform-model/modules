@@ -51,6 +51,10 @@ metadata: {
 	// Publishing always takes one.
 	anonymousRead: bool | *false
 
+	// Declared only: neither of the two has an effect yet.
+	anonymousRepositories?: [...]
+	publishers?: [...]
+
 	// Every user can delete. Without it a registry only grows.
 	allowDelete: bool | *false
 
