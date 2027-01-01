@@ -1,0 +1,3 @@
+package authelia
+
+#components: {}
