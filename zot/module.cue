@@ -57,8 +57,10 @@ metadata: {
 	//
 	// At least three characters, or "**". Of the patterns that fit, zot takes the
 	// longest, and the closed one is "**": a pattern of one character would never
-	// open anything, and one of two would do so only now and then.
-	anonymousRepositories?: [..."**" | =~#"^[a-z0-9._/*-]{3,}$"#]
+	// open anything, and one of two would do so only now and then. `**` stands
+	// alone between two slashes, and no slash stands at either end: zot takes the
+	// rest without a word and opens something else than it reads.
+	anonymousRepositories?: [..."**" | strings.MinRunes(3) & =~#"^(\*\*|[a-z0-9*][a-z0-9._-]*(\*[a-z0-9._-]+)*\*?)(/(\*\*|[a-z0-9*][a-z0-9._-]*(\*[a-z0-9._-]+)*\*?))*$"#]
 
 	// The users who can publish. All other users can only fetch. Without this
 	// field every user can publish. A name that is not in the Secret has no effect.
@@ -72,7 +74,8 @@ metadata: {
 }
 
 // debugValues exercises the full #config surface for local `cue vet`. It holds
-// the name of a Secret and no secret value.
+// the name of a Secret and no secret value. With `anonymousRead` the open
+// repositories have no effect of their own, and both are rendered.
 debugValues: {
 	image: pullPolicy:  "IfNotPresent"
 	secretNames: users: "debug-zot-users"
@@ -80,7 +83,7 @@ debugValues: {
 		size:         "10Gi"
 		storageClass: "standard"
 	}
-	anonymousRead: false
+	anonymousRead: true
 	anonymousRepositories: ["public/**"]
 	publishers: ["publisher"]
 	allowDelete: true

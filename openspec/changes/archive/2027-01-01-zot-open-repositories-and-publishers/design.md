@@ -28,6 +28,11 @@ For a repository zot takes one entry alone, so the entry of an open folder holds
 
 Of the patterns that fit, zot takes the longest, and the closed one is `"**"`.
 
+### Patterns that open something else than they read are refused
+
+`public/`, `/public/**` and `public//**` opened nothing. `public**` opened `publicx` and nothing below `public/`.
+So `**` MUST stand alone between slashes, and no part may be empty or begin with a dot.
+
 ### No empty list of publishers
 
 `publishers: []` MUST be refused. It could be read as "nobody" and as "not set".

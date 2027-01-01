@@ -40,7 +40,7 @@ No path major moves.
 ```cue
 #config: {
 	anonymousRead: bool | *false
-	anonymousRepositories?: [..."**" | =~#"^[a-z0-9._/*-]{3,}$"#]
+	anonymousRepositories?: [...] // "**", or a pattern of at least three characters such as "public/**"
 	publishers?: [_#user, ..._#user] // a name without a colon or a space
 	allowDelete: bool | *false
 }

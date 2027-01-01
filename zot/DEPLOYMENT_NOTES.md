@@ -36,6 +36,8 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 Change the Secret. zot reads the file again by itself, within about two minutes: that is how long Kubernetes takes
 to bring it into the pod. A user that is taken out can no longer publish after that. Delete the pod to have it at once.
 
+With `publishers` set, a new user can only fetch. To let them publish, add the name there too, and apply.
+
 ## Let only some users publish, in a registry that runs
 
 Add `publishers` with the names of those who publish, and apply. The pod is replaced, and the registry is away for some

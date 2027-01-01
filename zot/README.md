@@ -22,6 +22,8 @@ kubectl create secret generic images-zot-users --namespace registry --from-file=
 rm users
 ```
 
+For one more user, such as one who only fetches, run `htpasswd -nB reader >> users` before the second command.
+
 While the Secret or the key is missing, the pod waits, and `kubectl describe pod` names what is missing.
 **A password that is no bcrypt hash lets nobody in, and zot does not say so.** `-B` makes the right one.
 
@@ -75,7 +77,7 @@ oras pull registry.example.com/tools/hello:1.0.0
 
 - **What is open is decided by the name of the repository.** With `"public/**"` that is `public/hello`, `public/a/b` and
   a repository called just `public`. `"public/*"` opens one level only. All others stay closed.
-  A pattern has at least three characters, or is `"**"` for all.
+  A pattern has at least three characters, or is `"**"` for all. `**` stands alone between slashes, as in `"public/**"`.
 - A user who publishes does so in all repositories, also in the open ones.
 - A name in `publishers` that is not in the Secret has no effect, and zot does not say so. Large and small letters count.
 - ⚠ **Whoever can publish can also move a tag to something else, and some time later zot deletes what has no tag any
