@@ -1,5 +1,6 @@
 {
   "apprise": "3.2.0",
+  "authelia": "1.0.0",
   "cert_manager": "2.2.0",
   "forgejo": "1.0.0",
   "gotify": "4.0.0",

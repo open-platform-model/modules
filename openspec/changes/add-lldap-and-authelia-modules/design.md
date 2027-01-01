@@ -48,12 +48,16 @@ and stops it. So a probe never stops the change of the database halfway, and not
 
 ### authelia: settings
 
-`settings` is an open struct with Authelia's names, and the configuration is that struct together with what the module
-sets itself. What the module sets is refused in `settings` with `error()` and a text that names what to use. Authelia
-itself refuses a name that it does not know, and stops.
+`settings` is an open struct with Authelia's names. It is rendered as `settings.json`, and what the module sets itself as
+`module.json`. Authelia puts both together, and the later one wins. Two files and not one struct, because the
+refusals in `settings` would else meet what the module sets. What the module sets is refused in `settings` with `error()` and a
+text that names what to use. Authelia itself refuses a name that it does not know.
+
+`setup` ends with `authelia config validate` over all files. So a wrong setting, and a key that is no whole RSA key, stop the pod
+before the server starts, with the reason in one place.
 
 The configuration is an immutable ConfigMap, so another value makes a new pod. `OIDC_PRIVATE_KEY` cannot come from the
-environment. `setup` writes it into a second file in memory, and Authelia reads both. Authelia's template filter stays
+environment. `setup` writes it into one more file, in memory. Authelia's template filter stays
 off, so a text of the End-user is never run as a template.
 
 ### authelia: who may sign in where
