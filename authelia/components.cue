@@ -211,6 +211,8 @@ import (
 			keys:     _mounts.keys
 			tmp:      _mounts.tmp
 			settings: _settingsMount
+			// A setting may name a file there, and Authelia looks for it.
+			data: _mounts.data & {readOnly: true}
 			secret: _volumes.secret & {mountPath: "/run/authelia-secret", readOnly: true}
 		}
 	}

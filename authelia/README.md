@@ -99,8 +99,16 @@ Nobody can use a service until it stands in `clients`, and then only the people 
 The service itself has to reach `https://login.example.com` too, not only the browser. The name has to lead to the same gateway from
 inside its cluster.
 
-**Let no service join accounts by their mail address for good.** Where people can change their own address, one of them can
-take the address of somebody else, and with it the account.
+**Let no service join accounts by their mail address,** also not for a while. Where people can change their own address, one
+of them can take the address of somebody else, and with it the account. What a service gets in `sub` belongs to one person
+and never changes. This shows it, for a service whose accounts you link by hand:
+
+```bash
+kubectl exec --namespace login login-authelia-0 -c authelia -- \
+  sh -c 'authelia storage user identifiers export --file /tmp/who.yml >/dev/null && cat /tmp/who.yml && rm /tmp/who.yml'
+```
+
+**Never give the name of a person who left to somebody else.** To the services it is the same person.
 
 ## Who gets in
 
@@ -108,7 +116,8 @@ take the address of somebody else, and with it the account.
 - **Services ask for a second factor** unless `secondFactor` is `false`.
 - **Who leaves a group is refused within a minute** (`settings: authentication_backend: refresh_interval`). A sign-in that a
   service has already taken over lasts as long as that service keeps it.
-- **Three wrong passwords within 2 minutes pause the account for 5 minutes** (`settings: regulation`).
+- **Three wrong passwords within 2 minutes pause the account for 5 minutes** (`settings: regulation`). A new password by mail does
+  not end the pause, and the page calls it wrong until the 5 minutes are over.
 - A gateway that asks Authelia about each request (`access_control`) is refused everything until you set `settings: access_control`.
 
 ## Configuration
@@ -156,6 +165,9 @@ Authelia sends a mail when somebody forgot the password, and a code before someb
 - **`smtp.address`:** `submission://<host>:587` uses STARTTLS, `submissions://<host>:465` uses TLS. Authelia sends no password without TLS.
 - **A mail server that is away stops nothing but mail.** So Authelia starts with wrong mail settings too. Reset a
   password once after each change of `smtp`.
+- **The link for a new password counts for 5 minutes** (`settings: identity_validation: reset_password: jwt_lifespan`).
+- **A mail server with a certificate of your own authority:** put the certificate into a folder in `/data` with `beforeStart`, and set
+  `settings: certificates_directory` to that folder.
 - **Without `smtp`** the last mail lies in the pod:
   `kubectl exec --namespace login login-authelia-0 -- cat /tmp/notification.txt`
 

@@ -55,6 +55,7 @@ text that names what to use. Authelia itself refuses a name that it does not kno
 
 `setup` ends with `authelia config validate` over all files. So a wrong setting, and a key that is no whole RSA key, stop the pod
 before the server starts, with the reason in one place.
+It sees `/data` too, read-only: a setting may name a file there, such as `certificates_directory`, and `before-start` can put it there.
 
 The configuration is an immutable ConfigMap, so another value makes a new pod. `OIDC_PRIVATE_KEY` cannot come from the
 environment. `setup` writes it into one more file, in memory. Authelia's template filter stays
