@@ -26,6 +26,8 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 | What you see | Why, and what to do |
 | --- | --- |
 | `ContainerCreating`, and an event `secret "..." not found` or `references non-existent secret key` | The Secret or its key is missing. Add it, and the pod goes on by itself. |
+| A user logs in and cannot publish (403) | `publishers` is set, and the name is not in it exactly as it stands in the Secret. |
+| An image without a login is refused (401) | No pattern in `anonymousRepositories` fits the name of its repository. |
 | The registry runs and refuses every login | The Secret is empty, or a password in it is no bcrypt hash. Make the line with `htpasswd -nB`. |
 | Publishing stops with an error of the server | Look whether the volume is full. |
 
@@ -33,6 +35,12 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 
 Change the Secret. zot reads the file again by itself, within about two minutes: that is how long Kubernetes takes
 to bring it into the pod. A user that is taken out can no longer publish after that. Delete the pod to have it at once.
+
+## Let only some users publish, in a registry that runs
+
+Add `publishers` with the names of those who publish, and apply. The pod is replaced, and the registry is away for some
+seconds. From then on every other user of the Secret can only fetch. Look first who publishes today: a name that is missing
+in the list, or spelled in another way, is refused with 403.
 
 ## Grow the volume
 

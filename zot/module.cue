@@ -51,11 +51,21 @@ metadata: {
 	// Publishing always takes one.
 	anonymousRead: bool | *false
 
-	// Declared only: neither of the two has an effect yet.
-	anonymousRepositories?: [...]
-	publishers?: [...]
+	// Repositories that everybody who reaches the registry can list and fetch,
+	// without a login. All others stay as `anonymousRead` says. `*` stands for
+	// anything inside one folder, `**` for folders too: "public/**".
+	//
+	// At least three characters, or "**". Of the patterns that fit, zot takes the
+	// longest, and the closed one is "**": a pattern of one character would never
+	// open anything, and one of two would do so only now and then.
+	anonymousRepositories?: [..."**" | =~#"^[a-z0-9._/*-]{3,}$"#]
 
-	// Every user can delete. Without it a registry only grows.
+	// The users who can publish. All other users can only fetch. Without this
+	// field every user can publish. A name that is not in the Secret has no effect.
+	publishers?: [_#user, ..._#user]
+	_#user: string & =~#"^[^:\s]+$"#
+
+	// Whoever can publish can delete too. Without it a registry only grows.
 	allowDelete: bool | *false
 
 	resources?: res.#ResourceRequirementsSchema
@@ -70,8 +80,10 @@ debugValues: {
 		size:         "10Gi"
 		storageClass: "standard"
 	}
-	anonymousRead: true
-	allowDelete:   true
+	anonymousRead: false
+	anonymousRepositories: ["public/**"]
+	publishers: ["publisher"]
+	allowDelete: true
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}
