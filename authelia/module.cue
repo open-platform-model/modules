@@ -89,6 +89,9 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 		// Hash of the client secret, the output of: authelia crypto hash generate
 		// pbkdf2. The secret itself belongs to the service.
 		secretHash!: string & =~"^\\$[a-z0-9-]+\\$" & !~"^\\$(plaintext|base64)\\$"
+		// Where the service puts its secret when it asks for a token: into the header
+		// of the request, or as `client_secret` into the form. Authelia refuses the other.
+		secretIn: "form" | *"header"
 	}
 
 	// The volume with the database. Kubernetes never changes the claim template:
