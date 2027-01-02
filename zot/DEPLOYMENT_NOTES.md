@@ -30,6 +30,8 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 | An image without a login is refused (401) | No pattern in `anonymousRepositories` fits the name of its repository. |
 | The registry runs and refuses every login | The Secret is empty, or a password in it is no bcrypt hash. Make the line with `htpasswd -nB`. |
 | A large image breaks off after a minute, each time | The layer takes longer than 60 seconds. Set `requestTimeout: "15m"`. The log of zot says `i/o timeout`. |
+| A login on the web page is asked for again and again | The page is open on plain HTTP. Open it with https. |
+| `webPage` is `true`, and the address shows no page | `image` names a minimal build. |
 | Publishing stops with an error of the server | Look whether the volume is full. |
 
 ## Change a password, or add a user
@@ -44,6 +46,14 @@ With `publishers` set, a new user can only fetch. To let them publish, add the n
 Add `publishers` with the names of those who publish, and apply. The pod is replaced, and the registry is away for some
 seconds. From then on every other user of the Secret can only fetch. Look first who publishes today: a name that is missing
 in the list, or spelled in another way, is refused with 403.
+
+## Switch the web page on or off
+
+Set `webPage` and apply. The pod is replaced by one with the other build of zot, on the same volume: every image stays, both
+ways. With the page zot adds a file `meta.db` and a folder `_sessions` to the volume. They hold what the search needs and who
+is logged in on the page, and the minimal build leaves them alone.
+
+With an `image` of your own, name a full build. The minimal one starts with `webPage: true` too, and shows no page.
 
 ## Grow the volume
 

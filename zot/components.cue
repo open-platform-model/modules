@@ -61,7 +61,14 @@ import (
 				readTimeout:  #config.requestTimeout
 				writeTimeout: #config.requestTimeout
 			}
-			auth: htpasswd: path: "/run/zot/users/htpasswd"
+			auth: {
+				htpasswd: path: "/run/zot/users/htpasswd"
+				// Behind a gateway zot sees plain http, and would let a browser send
+				// the cookie of a login over http too.
+				if #config.webPage {
+					secureSession: true
+				}
+			}
 			accessControl: repositories: {
 				"**": {
 					_rights
@@ -78,6 +85,13 @@ import (
 			}
 		}
 		log: level: "info"
+		// Without `cve` zot fetches no list of weak spots from outside.
+		if #config.webPage {
+			extensions: {
+				search: enable: true
+				ui: enable:     true
+			}
+		}
 	}
 
 	// Hoisted conditional: a guard inside `spec` meets its closedness.

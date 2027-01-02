@@ -27,12 +27,24 @@ metadata: {
 
 #config: {
 	// The minimal build of zot: the registry, without page, search and scanner.
-	// The digest decides over the tag: give both.
+	// With `webPage` the full build of the same version, because the minimal one
+	// holds no page. The digest decides over the tag: give both.
 	image: res.#Image & {
-		repository: string | *"ghcr.io/project-zot/zot-minimal"
-		tag:        string | *"v2.1.24"
-		digest:     string | *"sha256:a28ce4b659c680e367de58595122805028b6d73b5487fb48c7219b46f6a82430"
+		tag: string | *"v2.1.24"
+		if !webPage {
+			repository: string | *"ghcr.io/project-zot/zot-minimal"
+			digest:     string | *"sha256:a28ce4b659c680e367de58595122805028b6d73b5487fb48c7219b46f6a82430"
+		}
+		if webPage {
+			repository: string | *"ghcr.io/project-zot/zot"
+			digest:     string | *"sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030"
+		}
 	}
+
+	// A web page on the same port, to look through the images and search them. It
+	// shows each caller what they can fetch, and it changes no right. A login on
+	// the page needs https. The scan for weak spots stays off.
+	webPage: bool | *false
 
 	// Names of Secrets that exist before the apply. `users` holds the key
 	// `htpasswd` with a line `<user>:<bcrypt hash>` for each user, default
@@ -93,6 +105,7 @@ debugValues: {
 	publishers: ["publisher"]
 	allowDelete:    true
 	requestTimeout: "15m"
+	webPage:        true
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}

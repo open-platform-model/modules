@@ -1,0 +1,64 @@
+## Context
+
+`zot/module.cue`, `zot/components.cue` and the two texts beside them. Pattern in use from `DESIGN_PATTERNS.md`:
+`debugValues` (11). The rendered objects keep their kinds, names and selectors.
+
+## Goals / Non-Goals
+
+**Goals:** a page that shows each caller what they can fetch; the same output as 1.1.0 without the new field.
+
+**Non-Goals:** the scan for weak spots, a page on an address of its own, zot's `extensions` as a free field.
+
+## Decisions
+
+### One switch, and not zot's own settings
+
+`extensions` as a free field would open metrics, a mirror and a scanner, which nobody has looked at here.
+
+### The switch changes the default of `image`
+
+The minimal build holds no page and starts all the same. So a switch without the full build would do nothing, without a word.
+An `image` that the operator names MUST win.
+
+### The cookie of a login is for https alone
+
+`secureSession` MUST be set together with the page. zot sees plain http behind a gateway and marks the cookie otherwise only
+when it ends TLS itself.
+
+### No scan for weak spots
+
+It fetches a large list from outside, again and again. Without `cve` in the settings zot says so in its log and fetches nothing.
+
+## Research & Decisions
+
+### What somebody without a login can learn
+**Context**: the search has an interface of its own beside the page.
+**Explored**: zot v2.1.24, full build, one open folder. All 27 questions of the interface about four closed repositories, without
+a login: by name, tag, digest, config, layer, a layer shared with an open image, base and derived images, referrers. Each answer was
+searched for names, tags, digests, sizes, authors and labels. As a control the same search ran over the answers to a publisher.
+**Decision**: the page may be switched on beside closed repositories.
+**Rationale**: nothing of a closed repository came through, not its existence either: a wrong name gets the same answer. The
+counts hold the open ones alone.
+
+### What the page can change
+**Context**: whether it gives a way past `publishers` and `allowDelete`.
+**Explored**: the interface's own list of what it can do, `DELETE` as each kind of user, the endpoints that the full build adds.
+**Decision**: no further setting.
+**Rationale**: the search only reads. Deleting was refused for all. A user who logs in can mark repositories with a star, and
+everybody who sees a repository sees how many stars it has.
+
+### Memory
+**Context**: an instance can have a limit.
+**Explored**: 300 images, then 120 questions for everything.
+**Decision**: no default for `resources`, as before.
+**Rationale**: about 70 MiB at rest, 82 after the images, 108 after the questions. The minimal build took 45 on the same volume.
+
+## Risks / Trade-offs
+
+- [The full build holds more code that answers without a login] -> off by default, and no extension beyond the two.
+- [A login on the page fails on plain http] -> the README and the notes say so.
+
+## Durable decisions
+
+- How the page is switched on and off, and what it leaves on the volume: `zot/DEPLOYMENT_NOTES.md`.
+- Why the cookie is for https alone, and why there is no scan: the comments in `zot/components.cue`.
