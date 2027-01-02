@@ -42,8 +42,9 @@ metadata: {
 	}
 
 	// A web page on the same port, to look through the images and search them. It
-	// shows each caller what they can fetch, and it changes no right. A login on
-	// the page needs https. The scan for weak spots stays off.
+	// shows each caller what they can fetch. A login on the page needs https, and
+	// lasts two hours, also when the user is taken out meanwhile:
+	// DEPLOYMENT_NOTES.md. The scan for weak spots stays off.
 	webPage: bool | *false
 
 	// Names of Secrets that exist before the apply. `users` holds the key

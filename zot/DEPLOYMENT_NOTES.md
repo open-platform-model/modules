@@ -39,6 +39,10 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 Change the Secret. zot reads the file again by itself, within about two minutes: that is how long Kubernetes takes
 to bring it into the pod. A user that is taken out can no longer publish after that. Delete the pod to have it at once.
 
+⚠ **With `webPage: true`, always delete the pod when you take a user out or replace a password that somebody else may know.** A browser that
+was logged in on the page keeps its rights for up to two hours after the login, and can publish with them. A new pod forgets all logins
+of the page.
+
 With `publishers` set, a new user can only fetch. To let them publish, add the name there too, and apply.
 
 ## Let only some users publish, in a registry that runs
@@ -65,6 +69,12 @@ pod stay.
 2. Set `storage.data.size: "50Gi"` and apply. OPM refuses it and changes nothing.
 3. `kubectl delete statefulset images-zot --namespace registry --cascade=orphan`
 4. Apply once more. The controller does that by itself.
+
+## Back up the volume, and bring it back
+
+Everything lies in plain files that never change once written, but for `cache.db`, and `meta.db` with `webPage: true`. ⚠ **A backup that was
+made while zot ran can hold a torn copy of these two, and then zot does not start.** It makes both anew from the images when they are
+missing. So leave them out of the backup, or delete them in the volume before zot starts on it again.
 
 ## Make room
 

@@ -17,13 +17,18 @@
 
 ### The switch changes the default of `image`
 
-The minimal build holds no page and starts all the same. So a switch without the full build would do nothing, without a word.
+The minimal build holds no page and starts all the same. So a switch without the full build would do nothing, and only the log of zot would say so.
 An `image` that the operator names MUST win.
 
 ### The cookie of a login is for https alone
 
 `secureSession` MUST be set together with the page. zot sees plain http behind a gateway and marks the cookie otherwise only
 when it ends TLS itself.
+
+### A login on the page outlives its user, and the notes say how to end it
+
+zot keeps it for two hours, and no setting of this version is shorter. A new pod ends all of them. So the notes ask for one after a user was
+taken out, and the module changes nothing by itself: it does not see when the Secret changes.
 
 ### No scan for weak spots
 
@@ -44,7 +49,7 @@ counts hold the open ones alone.
 **Context**: whether it gives a way past `publishers` and `allowDelete`.
 **Explored**: the interface's own list of what it can do, `DELETE` as each kind of user, the endpoints that the full build adds.
 **Decision**: no further setting.
-**Rationale**: the search only reads. Deleting was refused for all. A user who logs in can mark repositories with a star, and
+**Rationale**: the search only reads. Deleting was refused for all, without `allowDelete`. A user who logs in can mark repositories with a star, and
 everybody who sees a repository sees how many stars it has.
 
 ### Memory
@@ -62,6 +67,7 @@ gateway with TLS. Then back to the minimal build, in Docker.
 
 ## Risks / Trade-offs
 
+- [A user who was taken out fetches and publishes for up to two hours, with a login on the page from before] -> the README and the notes name it, and a new pod ends it.
 - [The full build holds more code that answers without a login] -> off by default, and no extension beyond the two.
 - [A login on the page fails on plain http] -> the README and the notes say so.
 

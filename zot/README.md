@@ -69,9 +69,11 @@ oras pull registry.example.com/tools/hello:1.0.0
 
 `webPage: true` shows the images at the address of the registry, with a search. Without a login the page and its search
 name only what can be fetched without one. Whoever logs in there sees what they can fetch, with the same name and
-password. It gives nobody a right that they do not have without it.
+password.
 
 - **A login on the page needs https:** its cookie is marked for https alone. Without a login the page works on plain HTTP too.
+- ⚠ **A login on the page lasts two hours,** also when the user is taken out or gets another password meanwhile. Delete the pod to
+  end it: [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md).
 - At the first visit the page asks for a login. "Continue as guest" goes on without one. It stands there
   only when something is open.
 - There is no scan for weak spots, and nothing is fetched from outside for the page. A grey bug stands where its result would be.
