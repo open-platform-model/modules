@@ -111,8 +111,8 @@ See `#config` in `module.cue`. A required field has no default.
 | `allowDelete` | `false` | Whoever can publish can delete. Without it the registry only grows. |
 | `requestTimeout` | unset | The time that one request may take, such as `"15m"`, up to four digits and `s`, `m` or `h`. Unset: zot cuts off every layer that takes longer than 60 seconds to send or fetch. |
 | `webPage` | `false` | A web page to look through the images and search them. It changes the image to the full build. |
-| `freshDatabases` | `false` | Before each start, takes zot's own databases away. For a volume that is backed up: [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
-| `initImage` | busybox 1.37 | `repository`, `tag`, `digest`, `pullPolicy` of the image for that step. It needs `rm`. |
+| `freshDatabases` | `false` | At every start of the pod, takes zot's own databases away. For a volume that is backed up: [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
+| `initImage` | busybox 1.37 | `repository`, `tag`, `digest`, `pullPolicy` of the image for that step. It needs `rm`. ⚠ It comes from Docker Hub, and with `freshDatabases` the pod does not start without it. Name a copy of your own if you have one. |
 | `resources` | unset | Requests and limits of the container. zot took about 30 MiB of memory at rest, and about 70 with `webPage`. Unset, nothing limits it. |
 | `image` | zot 2.1.24, minimal, or full with `webPage` | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
 

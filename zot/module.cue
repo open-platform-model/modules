@@ -88,13 +88,13 @@ metadata: {
 	// layer. Whoever holds a request open costs memory for so long.
 	requestTimeout?: string & =~#"^[1-9][0-9]{0,3}[smh]$"#
 
-	// Take zot's own databases away before each start. zot makes them anew from
+	// Take zot's own databases away at every start of the pod. zot makes them anew from
 	// the images, and does not start with a torn one, as a backup of a running
 	// zot can hold. For a volume that is backed up. It costs some seconds at a
 	// start, and the stars and counts of the web page.
 	freshDatabases: bool | *false
 
-	// Image of that step. It needs `rm`.
+	// Image of that step. It needs `rm`. The pod waits until it is there.
 	initImage: res.#Image & {
 		repository: string | *"busybox"
 		tag:        string | *"1.37"

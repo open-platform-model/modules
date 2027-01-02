@@ -46,7 +46,7 @@ images of zot or of the step can tell a torn one. It is off by default: it would
 **Explored**: both databases damaged by hand in eight ways. Eight copies of a volume while six programs published to it. 1500 images.
 **Decision**: `freshDatabases`.
 **Rationale**: four of the eight ways stop zot, for each of the two. None of the eight copies held a torn one, so it is rare. Without the databases zot
-started on every copy, and had every image that was published before the copy began. Those published during it can be missing. With 1500 images a start took 5.5 seconds in place of 1.5.
+started on every copy, and had the last 60 images from before each copy whole, which are the ones most at risk. Those published during it can be missing. With 1500 images a start took 5.5 seconds in place of 1.5.
 
 ### What somebody without a login can learn
 **Context**: the search has an interface of its own beside the page.
@@ -82,6 +82,7 @@ gateway with TLS. Then back to the minimal build, in Docker.
 - [A user who was taken out fetches and publishes for up to two hours, with a login on the page from before] -> the README and the notes name it, and a new pod ends it.
 - [The full build holds more code that answers without a login] -> off by default, and no extension beyond the two.
 - [A login on the page fails on plain http] -> the README and the notes say so.
+- [With `freshDatabases` the pod needs a second image, from Docker Hub] -> the README names it, and `initImage` takes another one.
 
 ## Durable decisions
 
