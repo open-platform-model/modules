@@ -81,11 +81,11 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	}
 
 	// Services that let Authelia sign people in, by their client id. Each opens
-	// for the people in `group`, and for nobody else.
+	// for the people in any one of its `groups`, and for nobody else.
 	clients: [=~"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"]: {
 		// The addresses of the service to which the browser goes back, in full.
 		redirectURIs!: [string & =~"^https://", ...string & =~"^https://"]
-		group!: string & !=""
+		groups!: [string & !="", ...string & !=""]
 		// Ask for a second factor at this service.
 		secondFactor: bool | *true
 		// Hash of the client secret, the output of: authelia crypto hash generate
@@ -214,13 +214,13 @@ debugValues: {
 	clients: {
 		chat: {
 			redirectURIs: ["https://chat.example.com/oauth/oidc/callback"]
-			group:        "chat"
+			groups: ["chat", "family", "admins"]
 			secondFactor: false
 			secretHash:   "$pbkdf2-sha512$310000$c8p78n7pUMln0jzvd4aK4Q$JNRBzwAo0ek5qKn50cFzzvE9RXV88h1wJn5KGiHrD0YKtZaR/nCb2CJPOsKaPK0hjf.9yHxzQGZziziccp6Yng"
 		}
 		admin: {
 			redirectURIs: ["https://admin.example.com/oauth2/callback"]
-			group:      "admin-pages"
+			groups: ["admin-pages", "admins"]
 			secretHash: "$pbkdf2-sha512$310000$c8p78n7pUMln0jzvd4aK4Q$JNRBzwAo0ek5qKn50cFzzvE9RXV88h1wJn5KGiHrD0YKtZaR/nCb2CJPOsKaPK0hjf.9yHxzQGZziziccp6Yng"
 		}
 	}

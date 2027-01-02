@@ -16,8 +16,8 @@ account, and one place says which services it opens. The fleet has no module for
 
 - One stateful component `authelia`: StatefulSet with one copy, one claim, a Service and an optional HTTPRoute. The
   database is SQLite, on the claim. Accounts come from an LDAP server.
-- Each entry of `clients` is a service that lets Authelia sign people in with OpenID Connect. It names the one group
-  that it opens for, and whether it asks for a second factor. Everybody else is refused.
+- Each entry of `clients` is a service that lets Authelia sign people in with OpenID Connect. It names the groups
+  that it opens for, any one of which is enough, and whether it asks for a second factor. Everybody else is refused.
 - Any other setting of Authelia can be given by Authelia's own names.
 
 **Both:**
@@ -37,7 +37,7 @@ TLS for LLDAP, mail from LLDAP, a backup (the README says what to save).
 
 - As an End-user, I want one account per person for all services, so that nobody keeps a password for each of them.
 - As an End-user, I want a new account to open nothing, so that a forgotten step costs a feature and not access.
-- As an End-user, I want to say per service which group it opens for and whether it asks for a second factor, so that admin pages are closed better than the others.
+- As an End-user, I want to say per service which groups it opens for and whether it asks for a second factor, so that admin pages are closed better than the others.
 - As a person with an account, I want to reset a forgotten password by mail, so that I wait for nobody.
 - As an End-user, I want the pod to stop and name a missing or empty key, so that nobody signs in with a forged login.
 - As an End-user, I want any setting by the name in Authelia's manual, so that I do not wait for a module release.
@@ -75,7 +75,7 @@ none
 	ldap: {address!: string, baseDN!: string, user!: string, implementation: string | *"lldap"}
 	smtp?: {address!: string, sender!: string, username!: string} // without it, mails go into a file in the pod
 	mailTexts?: [string]: string // by the file names of Authelia's templates
-	clients: [id=string]: {redirectURIs!: [...string], group!: string, secondFactor: bool | *true, secretHash!: string, secretIn: "form" | *"header"}
+	clients: [id=string]: {redirectURIs!: [...string], groups!: [string, ...string], secondFactor: bool | *true, secretHash!: string, secretIn: "form" | *"header"}
 	storage: data: {size: string | *"1Gi", storageClass!: string & !=""}
 	httpRoute?: {hostnames: [...string] | *[hostname], gatewayRef?: {name: string, namespace?: string}}
 	beforeStart?: script!: string & !=""

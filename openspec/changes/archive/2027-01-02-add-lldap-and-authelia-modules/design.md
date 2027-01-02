@@ -63,7 +63,7 @@ off, so a text of the End-user is never run as a template.
 
 ### authelia: who may sign in where
 
-For each client the module writes one policy: `default_policy: deny`, and one rule for its group with `one_factor` or
+For each client the module writes one policy: `default_policy: deny`, and for each of its `groups` one rule with `one_factor` or
 `two_factor`. `secondFactor` is true when it is not set. The module sets `consent_mode: implicit`, because the End-user owns both sides.
 
 Authelia can also be asked by a gateway for each request (`access_control`). Nothing in this module uses that. Without

@@ -106,9 +106,11 @@ import (
 					for name, c in #config.clients {
 						(name): {
 							default_policy: "deny"
-							rules: [{
+							// One rule for each group: several in one would mean that somebody has to
+							// be in all of them.
+							rules: [for group in c.groups {
 								policy: [if c.secondFactor {"two_factor"}, "one_factor"][0]
-								subject: "group:\(c.group)"
+								subject: "group:\(group)"
 							}]
 						}
 					}

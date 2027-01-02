@@ -67,7 +67,7 @@ Apply them as a `ModuleInstance` of the controller, or with the opm CLI.
 
 ### 3. Connect a service
 
-Nobody can use a service until it stands in `clients`, and then only the people in its group.
+Nobody can use a service until it stands in `clients`, and then only the people in one of its groups.
 
 1. Make a secret and its hash. The service gets the secret, and the values get the hash:
 
@@ -80,7 +80,7 @@ Nobody can use a service until it stands in `clients`, and then only the people 
    ```cue
    clients: chat: {
    	redirectURIs: ["https://chat.example.com/oauth/oidc/callback"]
-   	group:        "chat"
+   	groups: ["chat", "family"]
    	secondFactor: false
    	secretHash:   "$pbkdf2-sha512$310000$..."
    }
@@ -114,7 +114,9 @@ kubectl exec --namespace login login-authelia-0 -c authelia -- \
 
 ## Who gets in
 
-- **Each service opens for one group.** Everybody else is refused at the login page, also with the right password.
+- **Each service opens for the groups that it names.** Any one of them is enough. Everybody else is refused at the login page, also
+  with the right password. So a group can stand for one service, such as `chat`, and another one for people who get several
+  services at once, such as `family`: name it at each service that it opens. A service that looks at the groups itself has to know both.
 - **Services ask for a second factor** unless `secondFactor` is `false`. ⚠ Whoever reads somebody's mail gets past it: a reset sets
   the password, and a code by mail is enough to remove the second factor and add another. With
   `settings: identity_validation: elevated_session: require_second_factor: true` the page asks for the one that is there first. Who
@@ -140,7 +142,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `storage.data.size` | `1Gi` | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
 | `secretName` | `<instance>-authelia` | Name of the Secret. |
 | `smtp` | unset | `address`, `sender` and `username` of the mail server. See [Mail](#mail). |
-| `clients` | `{}` | The services, by client id: `redirectURIs`, `group`, `secondFactor` (default `true`), `secretHash`, and `secretIn`: whether the service sends its secret in the `header` (default) or in the `form`. Authelia refuses the other one. |
+| `clients` | `{}` | The services, by client id: `redirectURIs`, `groups` (any one of them opens it), `secondFactor` (default `true`), `secretHash`, and `secretIn`: whether the service sends its secret in the `header` (default) or in the `form`. Authelia refuses the other one. |
 | `httpRoute` | unset | Gateway API HTTPRoute for the login page: `hostnames` (default: `hostname`) and `gatewayRef`. Without `gatewayRef` the route belongs to no gateway. |
 | `beforeStart.script` | unset | Shell script that runs with `sh -e` in `/data` before anything touches the database. It runs at every start and does not see the Secret. When it fails, Authelia does not start. |
 | `mailTexts` | unset | Texts of your own for the mails. See [Mail](#mail). |
