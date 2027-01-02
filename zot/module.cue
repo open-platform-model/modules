@@ -60,7 +60,7 @@ metadata: {
 	// open anything, and one of two would do so only now and then. `**` stands
 	// alone between two slashes, and no slash stands at either end: zot takes the
 	// rest without a word and opens something else than it reads.
-	anonymousRepositories?: [..."**" | strings.MinRunes(3) & =~#"^(\*\*|[a-z0-9*][a-z0-9._-]*(\*[a-z0-9._-]+)*\*?)(/(\*\*|[a-z0-9*][a-z0-9._-]*(\*[a-z0-9._-]+)*\*?))*$"#]
+	anonymousRepositories?: [..."**" | strings.MinRunes(3) & =~#"^(\*\*?|(\*[._-]|\*?[a-z0-9])[a-z0-9._-]*(\*[a-z0-9._-]+)*\*?)(/(\*\*?|(\*[._-]|\*?[a-z0-9])[a-z0-9._-]*(\*[a-z0-9._-]+)*\*?))*$"#]
 
 	// The users who can publish. All other users can only fetch. Without this
 	// field every user can publish. A name that is not in the Secret has no effect.
