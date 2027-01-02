@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/open-platform-model/modules/compare/modules/zot/v1.1.0...modules/zot/v1.2.0) (2027-01-02)
+
+
+### Features
+
+* **zot:** add an optional web page, and a start without its databases ([#114](https://github.com/open-platform-model/modules/issues/114)) ([8eda00d](https://github.com/open-platform-model/modules/commit/8eda00d5bce6cedff8f94922d7ae467d177ba3c8))
+
 ## [1.1.0](https://github.com/open-platform-model/modules/compare/modules/zot/v1.0.0...modules/zot/v1.1.0) (2027-01-02)
 
 
