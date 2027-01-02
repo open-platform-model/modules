@@ -118,6 +118,8 @@ kubectl exec --namespace login login-authelia-0 -c authelia -- \
   service has already taken over lasts as long as that service keeps it.
 - **Three wrong passwords within 2 minutes pause the account for 5 minutes** (`settings: regulation`). A new password by mail does
   not end the pause, and the page calls it wrong until the 5 minutes are over.
+- **A new password ends no sign-in.** A browser that is signed in stays so, and opens further services. When somebody else knew the
+  password, delete the pod too: that ends all sign-ins at the login page. Those in the services end by themselves.
 - A gateway that asks Authelia about each request (`access_control`) is refused everything until you set `settings: access_control`.
 
 ## Configuration
