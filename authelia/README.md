@@ -101,9 +101,11 @@ inside its cluster.
 
 **Let no service join accounts by their mail address,** also not for a while. Where people can change their own address, one
 of them can take the address of somebody else, and with it the account. What a service gets in `sub` belongs to one person
-and never changes. This shows it, for a service whose accounts you link by hand:
+and never changes. This shows it, for a service whose accounts you link by hand. The first command gives `anna` hers before she
+came for the first time. It fails when she has one already, and that one counts:
 
 ```bash
+kubectl exec --namespace login login-authelia-0 -c authelia -- authelia storage user identifiers add anna
 kubectl exec --namespace login login-authelia-0 -c authelia -- \
   sh -c 'authelia storage user identifiers export --file /tmp/who.yml >/dev/null && cat /tmp/who.yml && rm /tmp/who.yml'
 ```
@@ -113,7 +115,10 @@ kubectl exec --namespace login login-authelia-0 -c authelia -- \
 ## Who gets in
 
 - **Each service opens for one group.** Everybody else is refused at the login page, also with the right password.
-- **Services ask for a second factor** unless `secondFactor` is `false`.
+- **Services ask for a second factor** unless `secondFactor` is `false`. ⚠ Whoever reads somebody's mail gets past it: a reset sets
+  the password, and a code by mail is enough to remove the second factor and add another. With
+  `settings: identity_validation: elevated_session: require_second_factor: true` the page asks for the one that is there first. Who
+  has lost theirs then needs you: `authelia storage user totp delete <name>` in the pod.
 - **Who leaves a group is refused within a minute** (`settings: authentication_backend: refresh_interval`). A sign-in that a
   service has already taken over lasts as long as that service keeps it.
 - **Three wrong passwords within 2 minutes pause the account for 5 minutes** (`settings: regulation`). A new password by mail does

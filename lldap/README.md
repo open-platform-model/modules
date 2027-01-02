@@ -26,7 +26,7 @@ kubectl create secret generic people-lldap --namespace people \
 | Key | What it is |
 | --- | --- |
 | `JWT_SECRET` | Signs the sign-ins at the page. 32 characters or more. |
-| `KEY_SEED` | Every password is stored with a key made from it. 32 characters or more. **Keep a copy: with another one, no password opens anything.** |
+| `KEY_SEED` | Every password is stored with a key made from it. 32 characters or more. **Keep a copy: with another one, LLDAP does not start with the old database.** |
 | `ADMIN_PASSWORD` | The password of `admin` at the page. 8 characters or more. It is set at each start, so a change on the page lasts until the next start. |
 | `PROGRAM_<name>` | The password of each entry in `programs`. 8 characters or more. |
 
