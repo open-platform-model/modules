@@ -5,7 +5,7 @@ Helm charts, or any file. One pod, with all data on one volume. On the OPM v2 li
 (`opmodel.dev/catalogs/opm@v5` + `opmodel.dev/core@v1`; module path `opmodel.dev/modules/zot@v1`).
 
 - **Default version**: `ghcr.io/project-zot/zot-minimal:v2.1.24`, fixed by digest. The minimal build is the registry
-  alone, without a web page, search or a scanner
+  alone, without a web page, search or a scanner. With `webPage: true` it is the full build of the same version
 - **Needs**: the opm CLI and the controller 1.5.0 or later, a Platform that serves catalog 5, and a storage class
 
 ## Install
@@ -65,6 +65,19 @@ oras push registry.example.com/tools/hello:1.0.0 ./hello.tar.gz
 oras pull registry.example.com/tools/hello:1.0.0
 ```
 
+### 5. A web page, when you want one
+
+`webPage: true` shows the images at the address of the registry, with a search. Without a login the page and its search
+name only what can be fetched without one. Whoever logs in there sees what they can fetch, with the same name and
+password.
+
+- **A login on the page needs https:** its cookie is marked for https alone. Without a login the page works on plain HTTP too.
+- ⚠ **A login on the page lasts two hours,** also when the user is taken out or gets another password meanwhile. Delete the pod to
+  end it: [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md).
+- At the first visit the page asks for a login. "Continue as guest" goes on without one. It stands there
+  only when something is open.
+- There is no scan for weak spots, and nothing is fetched from outside for the page. A grey bug stands where its result would be.
+
 ## Who may do what
 
 | | Without a login | A user of the Secret | A user in `publishers` |
@@ -97,8 +110,11 @@ See `#config` in `module.cue`. A required field has no default.
 | `publishers` | unset | The users who can publish, at least one. All others can only fetch. Unset: every user can publish. |
 | `allowDelete` | `false` | Whoever can publish can delete. Without it the registry only grows. |
 | `requestTimeout` | unset | The time that one request may take, such as `"15m"`, up to four digits and `s`, `m` or `h`. Unset: zot cuts off every layer that takes longer than 60 seconds to send or fetch. |
-| `resources` | unset | Requests and limits of the container. zot took about 30 MiB of memory at rest. Unset, nothing limits it. |
-| `image` | zot 2.1.24, minimal | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
+| `webPage` | `false` | A web page to look through the images and search them. It changes the image to the full build. |
+| `freshDatabases` | `false` | At every start of the pod, takes zot's own databases away. For a volume that is backed up: [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
+| `initImage` | busybox 1.37 | `repository`, `tag`, `digest`, `pullPolicy` of the image for that step. It needs `rm`. ⚠ It comes from Docker Hub, and with `freshDatabases` the pod does not start without it. Name a copy of your own if you have one. |
+| `resources` | unset | Requests and limits of the container. zot took about 30 MiB of memory at rest, and about 70 with `webPage`. Unset, nothing limits it. |
+| `image` | zot 2.1.24, minimal, or full with `webPage` | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
 
 ## What this module deploys
 

@@ -27,12 +27,25 @@ metadata: {
 
 #config: {
 	// The minimal build of zot: the registry, without page, search and scanner.
-	// The digest decides over the tag: give both.
+	// With `webPage` the full build of the same version, because the minimal one
+	// holds no page. The digest decides over the tag: give both.
 	image: res.#Image & {
-		repository: string | *"ghcr.io/project-zot/zot-minimal"
-		tag:        string | *"v2.1.24"
-		digest:     string | *"sha256:a28ce4b659c680e367de58595122805028b6d73b5487fb48c7219b46f6a82430"
+		tag: string | *"v2.1.24"
+		if !webPage {
+			repository: string | *"ghcr.io/project-zot/zot-minimal"
+			digest:     string | *"sha256:a28ce4b659c680e367de58595122805028b6d73b5487fb48c7219b46f6a82430"
+		}
+		if webPage {
+			repository: string | *"ghcr.io/project-zot/zot"
+			digest:     string | *"sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030"
+		}
 	}
+
+	// A web page on the same port, to look through the images and search them. It
+	// shows each caller what they can fetch. A login on the page needs https, and
+	// lasts two hours, also when the user is taken out meanwhile:
+	// DEPLOYMENT_NOTES.md. The scan for weak spots stays off.
+	webPage: bool | *false
 
 	// Names of Secrets that exist before the apply. `users` holds the key
 	// `htpasswd` with a line `<user>:<bcrypt hash>` for each user, default
@@ -75,6 +88,19 @@ metadata: {
 	// layer. Whoever holds a request open costs memory for so long.
 	requestTimeout?: string & =~#"^[1-9][0-9]{0,3}[smh]$"#
 
+	// Take zot's own databases away at every start of the pod. zot makes them anew from
+	// the images, and does not start with a torn one, as a backup of a running
+	// zot can hold. For a volume that is backed up. It costs some seconds at a
+	// start, and the stars and counts of the web page.
+	freshDatabases: bool | *false
+
+	// Image of that step. It needs `rm`. The pod waits until it is there.
+	initImage: res.#Image & {
+		repository: string | *"busybox"
+		tag:        string | *"1.37"
+		digest:     string | *"sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"
+	}
+
 	resources?: res.#ResourceRequirementsSchema
 }
 
@@ -93,6 +119,9 @@ debugValues: {
 	publishers: ["publisher"]
 	allowDelete:    true
 	requestTimeout: "15m"
+	webPage:        true
+	freshDatabases: true
+	initImage: pullPolicy: "IfNotPresent"
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}

@@ -61,7 +61,14 @@ import (
 				readTimeout:  #config.requestTimeout
 				writeTimeout: #config.requestTimeout
 			}
-			auth: htpasswd: path: "/run/zot/users/htpasswd"
+			auth: {
+				htpasswd: path: "/run/zot/users/htpasswd"
+				// Behind a gateway zot sees plain http, and would let a browser send
+				// the cookie of a login over http too.
+				if #config.webPage {
+					secureSession: true
+				}
+			}
 			accessControl: repositories: {
 				"**": {
 					_rights
@@ -78,11 +85,31 @@ import (
 			}
 		}
 		log: level: "info"
+		// Without `cve` zot fetches no list of weak spots from outside.
+		if #config.webPage {
+			extensions: {
+				search: enable: true
+				ui: enable:     true
+			}
+		}
 	}
 
-	// Hoisted conditional: a guard inside `spec` meets its closedness.
+	// Both hold only what zot finds in the images too, beside the stars and
+	// counts of the web page.
+	_freshDatabases: {
+		name:  "fresh-databases"
+		image: #config.initImage
+		command: ["rm", "-f", "/var/lib/registry/cache.db", "/var/lib/registry/meta.db"]
+		volumeMounts: data: _volumes.data & {mountPath: "/var/lib/registry"}
+	}
+
+	// Hoisted conditionals: a guard inside `spec` meets its closedness.
 	if #config.resources != _|_ {
+		_freshDatabases: resources: #config.resources
 		spec: statefulWorkload: container: resources: #config.resources
+	}
+	if #config.freshDatabases {
+		spec: statefulWorkload: initContainers: [_freshDatabases]
 	}
 
 	spec: {
