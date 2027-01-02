@@ -34,7 +34,19 @@ taken out, and the module changes nothing by itself: it does not see when the Se
 
 It fetches a large list from outside, again and again. Without `cve` in the settings zot says so in its log and fetches nothing.
 
+### A switch for the databases, and no step for everybody
+
+`cache.db` and `meta.db` are torn when they are copied in the middle of a write. The step takes both away at every start, because nothing in the
+images of zot or of the step can tell a torn one. It is off by default: it would replace the pod of every instance, and takes the stars and counts of the page.
+
 ## Research & Decisions
+
+### A backup of a running zot
+**Context**: a backup copies the volume while zot writes.
+**Explored**: both databases damaged by hand in eight ways. Eight copies of a volume while six programs published to it. 1500 images.
+**Decision**: `freshDatabases`.
+**Rationale**: four of the eight ways stop zot, for each of the two. None of the eight copies held a torn one, so it is rare. Without the databases zot
+started on every copy, and had every image that was published before the copy began. Those published during it can be missing. With 1500 images a start took 5.5 seconds in place of 1.5.
 
 ### What somebody without a login can learn
 **Context**: the search has an interface of its own beside the page.

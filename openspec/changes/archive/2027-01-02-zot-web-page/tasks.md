@@ -5,7 +5,8 @@
 - [x] 1.3 Bring the README up to date
 - [x] 1.4 Try it with the real registry: what each kind of caller learns and can change, the page in a browser, docker and cue, memory
 - [x] 1.5 Try 1.1.0 and then this version on one volume, on a cluster
-- [x] 1.6 `task check` and `opm module publish ./zot --dry-run` green
+- [x] 1.6 Add `freshDatabases`, and try its step on torn databases
+- [x] 1.7 `task check` and `opm module publish ./zot --dry-run` green
 
 ## 2. Durable decisions
 

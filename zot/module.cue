@@ -88,6 +88,19 @@ metadata: {
 	// layer. Whoever holds a request open costs memory for so long.
 	requestTimeout?: string & =~#"^[1-9][0-9]{0,3}[smh]$"#
 
+	// Take zot's own databases away before each start. zot makes them anew from
+	// the images, and does not start with a torn one, as a backup of a running
+	// zot can hold. For a volume that is backed up. It costs some seconds at a
+	// start, and the stars and counts of the web page.
+	freshDatabases: bool | *false
+
+	// Image of that step. It needs `rm`.
+	initImage: res.#Image & {
+		repository: string | *"busybox"
+		tag:        string | *"1.37"
+		digest:     string | *"sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"
+	}
+
 	resources?: res.#ResourceRequirementsSchema
 }
 
@@ -107,6 +120,8 @@ debugValues: {
 	allowDelete:    true
 	requestTimeout: "15m"
 	webPage:        true
+	freshDatabases: true
+	initImage: pullPolicy: "IfNotPresent"
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}

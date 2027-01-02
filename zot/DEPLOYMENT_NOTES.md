@@ -74,11 +74,17 @@ pod stay.
 
 The images are plain files. Beside them zot keeps the database `cache.db`, and `meta.db` with `webPage: true`. ⚠ **A backup that was
 made while zot ran can hold a torn copy of these two, and then zot does not start.** Without them it starts, and has every image that is
-whole in the copy. So leave both out of the backup, or delete them in the volume before zot starts on it again.
+whole in the copy.
+
+So for a volume that is backed up, set `freshDatabases: true`. A step before zot then takes both away at every start of the pod, and
+nobody has to think of it after a restore. Without that setting, delete them in the volume before zot starts on it again.
 
 - What was published while the backup ran can be missing. Publish it again.
-- On the page the stars, the bookmarks and the counts of downloads begin anew, and it shows when an image was built in place of when it
-  was published.
+- On the page the stars, the bookmarks and the counts of downloads begin anew at each such start, and it shows when an image was built in
+  place of when it was published.
+- A start takes some seconds longer, about 4 with 1500 images.
+- With `webPage: true` the backup also holds the folder `_sessions` with the logins on the page. They last two hours, and a new pod takes none
+  of them.
 
 ## Make room
 

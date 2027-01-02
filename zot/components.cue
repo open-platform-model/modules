@@ -94,9 +94,22 @@ import (
 		}
 	}
 
-	// Hoisted conditional: a guard inside `spec` meets its closedness.
+	// Both hold only what zot finds in the images too, beside the stars and
+	// counts of the web page.
+	_freshDatabases: {
+		name:  "fresh-databases"
+		image: #config.initImage
+		command: ["rm", "-f", "/var/lib/registry/cache.db", "/var/lib/registry/meta.db"]
+		volumeMounts: data: _volumes.data & {mountPath: "/var/lib/registry"}
+	}
+
+	// Hoisted conditionals: a guard inside `spec` meets its closedness.
 	if #config.resources != _|_ {
+		_freshDatabases: resources: #config.resources
 		spec: statefulWorkload: container: resources: #config.resources
+	}
+	if #config.freshDatabases {
+		spec: statefulWorkload: initContainers: [_freshDatabases]
 	}
 
 	spec: {

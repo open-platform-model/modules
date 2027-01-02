@@ -9,7 +9,8 @@ module runs the build without it.
 
 - `webPage`: a page to look through the images and search them, on the same port. Off by default.
 - With it the image is the full build of the same version, and the cookie of a login on the page is for https alone.
-- Without it the module renders the same as 1.1.0, so no pod is replaced for it.
+- `freshDatabases`: a step before zot that takes its own databases away. zot makes them anew, and does not start with a torn one. Off by default.
+- Without them the module renders the same as 1.1.0, so no pod is replaced for it.
 
 No path major moves.
 
@@ -19,6 +20,7 @@ No path major moves.
 
 - As an End-user, I want to see in a browser which images and versions there are, so that I need no command for it.
 - As an End-user with closed repositories, I want the page to name them only to who can fetch them, so that I can switch it on.
+- As an End-user with a backup, I want zot to start on what it brings back, so that nobody has to know its files.
 - As an End-user of 1.1.0, I want nothing to change when I take the new version, so that I can take it without a look.
 
 ## Before / After
@@ -33,7 +35,9 @@ No path major moves.
 
 ```cue
 #config: {
-	webPage: bool | *false
+	webPage:        bool | *false
+	freshDatabases: bool | *false
+	initImage: {...} // busybox, for that step
 	image: repository: string | *"ghcr.io/project-zot/zot-minimal" // with webPage: ghcr.io/project-zot/zot
 }
 ```
