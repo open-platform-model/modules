@@ -71,9 +71,9 @@ metadata: {
 	allowDelete: bool | *false
 
 	// The time that one request may take, with all that it sends or fetches: "1h".
-	// Without this field zot cuts it off after 60 seconds, so a large image on a
-	// slow line never comes whole.
-	requestTimeout?: string & =~#"^[1-9][0-9]*[smh]$"#
+	// Without this field zot cuts it off after 60 seconds, in the middle of a
+	// layer. Whoever holds a request open costs memory for so long.
+	requestTimeout?: string & =~#"^[1-9][0-9]{0,3}[smh]$"#
 
 	resources?: res.#ResourceRequirementsSchema
 }
@@ -92,7 +92,7 @@ debugValues: {
 	anonymousRepositories: ["public/**"]
 	publishers: ["publisher"]
 	allowDelete:    true
-	requestTimeout: "1h"
+	requestTimeout: "15m"
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}
