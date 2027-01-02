@@ -13,6 +13,14 @@
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
     },
+    "authelia": {
+      "release-type": "simple",
+      "component": "modules/authelia",
+      "package-name": "authelia",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
     "cert_manager": {
       "release-type": "simple",
       "component": "modules/cert_manager",
@@ -57,6 +65,14 @@
       "release-type": "simple",
       "component": "modules/linstor",
       "package-name": "linstor",
+      "changelog-path": "CHANGELOG.md",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false
+    },
+    "lldap": {
+      "release-type": "simple",
+      "component": "modules/lldap",
+      "package-name": "lldap",
       "changelog-path": "CHANGELOG.md",
       "bump-minor-pre-major": false,
       "bump-patch-for-minor-pre-major": false
