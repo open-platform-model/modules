@@ -53,6 +53,13 @@ everybody who sees a repository sees how many stars it has.
 **Decision**: no default for `resources`, as before.
 **Rationale**: about 70 MiB at rest, 82 after the images, 108 after the questions. The minimal build took 45 on the same volume.
 
+### The step from 1.1.0
+**Context**: another build of zot opens the volume of the minimal one.
+**Explored**: a test cluster with the controller: 1.1.0 with 11 images, then this version with the page on the same volume, behind a
+gateway with TLS. Then back to the minimal build, in Docker.
+**Decision**: no step by hand.
+**Rationale**: every image was there as before, and came whole. Publishing and fetching went on as before with `oras`, `cue` and `opm`.
+
 ## Risks / Trade-offs
 
 - [The full build holds more code that answers without a login] -> off by default, and no extension beyond the two.
