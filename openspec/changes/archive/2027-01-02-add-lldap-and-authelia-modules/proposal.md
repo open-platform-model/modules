@@ -70,7 +70,7 @@ none
 #config: {
 	image: res.#Image & {repository: string | *"authelia/authelia", tag: string | *"4.39.28", digest: string | *"sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54"} // "" with another tag
 	hostname!:     string // a DNS name: login.example.com
-	cookieDomain!: string // the domain with all the services: example.com
+	cookieDomain!: string // where the browser sends the sign-in: login.example.com
 	secretName?:   string // default <instance>-authelia
 	ldap: {address!: string, baseDN!: string, user!: string, implementation: string | *"lldap"}
 	smtp?: {address!: string, sender!: string, username!: string} // without it, mails go into a file in the pod

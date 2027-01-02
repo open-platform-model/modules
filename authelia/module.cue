@@ -47,8 +47,10 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 	// and security keys are tied to it: after a change each one has to be added again.
 	hostname!: _#dnsName
 
-	// The domain for which a sign-in counts, such as example.com. The services
-	// of `clients` may be elsewhere.
+	// The domain to which the browser sends the sign-in, `hostname` or one above it.
+	// Take `hostname`, which is enough for `clients`. With example.com every service
+	// there receives it, and whoever broke into one can go on as the person. Only a
+	// gateway that asks Authelia about single requests needs that.
 	cookieDomain!: _#dnsName & =~"\\."
 
 	// Name of the Secret, default `<instance>-authelia`. Keys: SESSION_SECRET,
@@ -192,7 +194,7 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 debugValues: {
 	image: pullPolicy: "IfNotPresent"
 	hostname:     "login.example.com"
-	cookieDomain: "example.com"
+	cookieDomain: "login.example.com"
 	secretName:   "debug-authelia"
 	ldap: {
 		address: "ldap://people-lldap.people.svc:3890"

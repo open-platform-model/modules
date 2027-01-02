@@ -47,7 +47,7 @@ names the key. When a key is empty or too short, `setup` stops, and
 ```cue
 values: {
 	hostname:     "login.example.com"
-	cookieDomain: "example.com"
+	cookieDomain: "login.example.com"
 	ldap: {
 		address: "ldap://people-lldap.people.svc:3890"
 		baseDN:  "dc=example,dc=com"
@@ -134,7 +134,7 @@ See `#config` in `module.cue`. A required field has no default.
 | Field | Default | Effect |
 | --- | --- | --- |
 | `hostname` | required | Host name of the login page. ⚠ Face, finger and security keys are tied to it. |
-| `cookieDomain` | required | The domain for which a sign-in counts. `hostname` is this name or one below it. |
+| `cookieDomain` | required | The domain to which the browser sends the sign-in. Take the same name as `hostname`. ⚠ With a wider one, such as `example.com`, every service there receives it, and whoever broke into one of them can go on as the person, past the second factor too. Only a gateway that asks Authelia about single requests needs that. |
 | `ldap` | required | `address`, `baseDN` and `user` (its whole name). `implementation` (default `lldap`) is one of [Authelia's names](https://www.authelia.com/configuration/first-factor/ldap/#implementation). |
 | `storage.data.storageClass` | required | Storage class of the volume. It cannot change later. |
 | `storage.data.size` | `1Gi` | Size of the volume. To make it larger, see [DEPLOYMENT_NOTES.md](DEPLOYMENT_NOTES.md). |
