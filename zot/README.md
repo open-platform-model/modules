@@ -96,6 +96,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `anonymousRepositories` | unset | Patterns such as `"public/**"`: everybody who reaches the registry can list and fetch these. |
 | `publishers` | unset | The users who can publish, at least one. All others can only fetch. Unset: every user can publish. |
 | `allowDelete` | `false` | Whoever can publish can delete. Without it the registry only grows. |
+| `requestTimeout` | unset | The time that one request may take, such as `"1h"`. Unset: zot cuts off every layer that takes longer than 60 seconds to send or fetch. |
 | `resources` | unset | Requests and limits of the container. zot took about 30 MiB of memory at rest. |
 | `image` | zot 2.1.24, minimal | `repository`, `tag`, `digest`, `pullPolicy`. **The digest decides:** with a new `tag` alone the old version goes on running. Give its `digest` too, or `digest: ""`. |
 
@@ -125,5 +126,7 @@ These stay the same in every version 1.x:
 
 ## Limits
 
+- **Without `requestTimeout` a layer has 60 seconds to go in or out.** On a line of 10 Mbit/s that is about 75 MB. Set it when somebody
+  publishes or fetches over a slow line.
 - One pod and one disk. The registry is away for some seconds while the pod is replaced.
 - No rights for one user in one repository alone, no mirror of another registry, no storage in S3, and no backup job.

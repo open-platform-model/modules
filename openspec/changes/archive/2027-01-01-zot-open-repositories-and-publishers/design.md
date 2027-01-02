@@ -51,6 +51,12 @@ So `**` MUST stand alone between slashes, and no part may be empty or begin with
 **Decision**: at least three characters, or `**`.
 **Rationale**: one character never opened anything. Two characters opened in some calls and not in others.
 
+### The time for one request
+**Context**: an image of 1 GB broke off after 60 seconds on a test cluster, with `i/o timeout` in the log of zot.
+**Explored**: zot v2.1.24 sets `http.readTimeout` and `http.writeTimeout` to 60 seconds when the settings name none (`pkg/cli/server/root.go`).
+**Decision**: one optional value for both. Unset, the settings stay as in 1.0.0.
+**Rationale**: with `1h` the same image went in in 195 seconds and came out whole in 174. A longer time for everybody would replace the pod of every instance.
+
 ## Risks / Trade-offs
 
 - [A publisher is misspelled, and nobody hears of it] -> the README and the notes say what the 403 means.

@@ -12,7 +12,8 @@ password that can overwrite everything. zot itself can do better, and the module
   fetch these without a login. All others stay closed.
 - `publishers`: the users who can publish. All other users of the Secret can only fetch.
 - Patterns that zot would not treat as they read are refused: see `design.md`.
-- Both are optional. Without them the module renders the same settings as 1.0.0, so no pod is replaced for them.
+- `requestTimeout`: the time that one request may take. zot cuts off after 60 seconds by itself, in the middle of a layer.
+- All three are optional. Without them the module renders the same settings as 1.0.0, so no pod is replaced for them.
 
 No path major moves.
 
@@ -23,6 +24,7 @@ No path major moves.
 - As an End-user, I want to open one folder to everybody and keep the rest closed, so that one registry serves both.
 - As an End-user, I want a login that only fetches, so that a cluster holds no password that can change an image.
 - As an End-user of 1.0.0, I want nothing to change when I take the new version, so that I can take it without a look.
+- As an End-user with a slow line, I want a large image to come whole, so that I can use the registry from there.
 
 ## Before / After
 
@@ -43,6 +45,7 @@ No path major moves.
 	anonymousRepositories?: [...] // "**", or a pattern of at least three characters such as "public/**"
 	publishers?: [_#user, ..._#user] // a name without a colon or a space
 	allowDelete: bool | *false
+	requestTimeout?: string // "1h"
 }
 ```
 

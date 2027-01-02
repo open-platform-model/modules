@@ -57,6 +57,10 @@ import (
 		http: {
 			address: "0.0.0.0"
 			port:    "5000"
+			if #config.requestTimeout != _|_ {
+				readTimeout:  #config.requestTimeout
+				writeTimeout: #config.requestTimeout
+			}
 			auth: htpasswd: path: "/run/zot/users/htpasswd"
 			accessControl: repositories: {
 				"**": {

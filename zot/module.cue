@@ -70,6 +70,11 @@ metadata: {
 	// Whoever can publish can delete too. Without it a registry only grows.
 	allowDelete: bool | *false
 
+	// The time that one request may take, with all that it sends or fetches: "1h".
+	// Without this field zot cuts it off after 60 seconds, so a large image on a
+	// slow line never comes whole.
+	requestTimeout?: string & =~#"^[1-9][0-9]*[smh]$"#
+
 	resources?: res.#ResourceRequirementsSchema
 }
 
@@ -86,7 +91,8 @@ debugValues: {
 	anonymousRead: true
 	anonymousRepositories: ["public/**"]
 	publishers: ["publisher"]
-	allowDelete: true
+	allowDelete:    true
+	requestTimeout: "1h"
 	resources: {
 		requests: {cpu: "50m", memory: "64Mi"}
 		limits: {memory: "512Mi"}

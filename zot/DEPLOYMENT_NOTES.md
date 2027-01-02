@@ -29,6 +29,7 @@ The steps below are for an instance `images` in the namespace `registry`, with t
 | A user logs in and cannot publish (403) | `publishers` is set, and the name is not in it exactly as it stands in the Secret. |
 | An image without a login is refused (401) | No pattern in `anonymousRepositories` fits the name of its repository. |
 | The registry runs and refuses every login | The Secret is empty, or a password in it is no bcrypt hash. Make the line with `htpasswd -nB`. |
+| A large image breaks off after a minute, each time | The layer takes longer than 60 seconds. Set `requestTimeout: "1h"`. The log of zot says `i/o timeout`. |
 | Publishing stops with an error of the server | Look whether the volume is full. |
 
 ## Change a password, or add a user
