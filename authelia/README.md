@@ -143,6 +143,7 @@ See `#config` in `module.cue`. A required field has no default.
 | `clients` | `{}` | The services, by client id: `redirectURIs`, `group`, `secondFactor` (default `true`), `secretHash`, and `secretIn`: whether the service sends its secret in the `header` (default) or in the `form`. Authelia refuses the other one. |
 | `httpRoute` | unset | Gateway API HTTPRoute for the login page: `hostnames` (default: `hostname`) and `gatewayRef`. Without `gatewayRef` the route belongs to no gateway. |
 | `beforeStart.script` | unset | Shell script that runs with `sh -e` in `/data` before anything touches the database. It runs at every start and does not see the Secret. When it fails, Authelia does not start. |
+| `mailTexts` | unset | Texts of your own for the mails. See [Mail](#mail). |
 | `resources` | unset | Requests and limits of each container of the pod. Authelia takes about 65 MiB of memory, and more for a moment at each sign-in. |
 | `image` | Authelia 4.39.28 | `repository`, `tag`, `digest`, `pullPolicy`. The default digest belongs to the default tag: with another `tag`, set its `digest` too to keep it fixed. |
 | `settings` | see below | Every other setting of Authelia. |
@@ -173,6 +174,9 @@ Authelia sends a mail when somebody forgot the password, and a code before someb
 - **A mail server that is away stops nothing but mail.** So Authelia starts with wrong mail settings too. Reset a
   password once after each change of `smtp`.
 - **The link for a new password counts for 5 minutes** (`settings: identity_validation: reset_password: jwt_lifespan`).
+- **Texts of your own:** `mailTexts` takes them by the [file names and fields of Authelia](https://www.authelia.com/reference/guides/notification-templates/).
+  `IdentityVerificationJWT` is the mail with the link for a new password. Set its `.html` and its `.txt`. ⚠ Another version of Authelia may
+  need other fields, so reset a password once after each. The subject stays.
 - **A mail server with a certificate of your own authority:** put the certificate into a folder in `/data` with `beforeStart`, and set
   `settings: certificates_directory` to that folder.
 - **Without `smtp`** the last mail lies in the pod:

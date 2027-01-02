@@ -96,6 +96,10 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 		secretIn: "form" | *"header"
 	}
 
+	// Texts of your own for the mails, by the file names of Authelia's templates. A
+	// mail without one stays as it is. The line ends become those of a mail.
+	mailTexts?: [=~"^(Event|IdentityVerificationJWT|IdentityVerificationOTC)\\.(html|txt)$"]: string & !=""
+
 	// The volume with the database. Kubernetes never changes the claim template:
 	// DEPLOYMENT_NOTES.md says how the volume grows.
 	storage: data: {
@@ -150,7 +154,8 @@ _#dnsName: string & strings.MaxRunes(253) & =~"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
 			...
 			disable_startup_check: bool | *true
 
-			[=~"^filesystem$"]: error("this section is refused: without the field smtp, mails go into /tmp/notification.txt in the pod")
+			[=~"^template_path$"]: error("this setting is refused: put your texts into the field mailTexts")
+			[=~"^filesystem$"]:    error("this section is refused: without the field smtp, mails go into /tmp/notification.txt in the pod")
 			smtp?: {
 				...
 				[=~"^(address|sender|username)$"]: error("this setting is refused here: set it in the field smtp")
@@ -231,6 +236,10 @@ debugValues: {
 		}
 	}
 	beforeStart: script: "echo \"nothing to do\""
+	mailTexts: "IdentityVerificationJWT.txt": """
+		Hello {{ .DisplayName }},
+		choose a new password here: {{ .LinkURL }}
+		"""
 	resources: {
 		requests: {cpu: "20m", memory: "96Mi"}
 		limits: {memory: "512Mi"}

@@ -88,6 +88,9 @@ import (
 		if #config.smtp == _|_ {
 			notifier: filesystem: filename: "/tmp/notification.txt"
 		}
+		if #config.mailTexts != _|_ {
+			notifier: template_path: "/etc/authelia"
+		}
 
 		// Nothing here asks Authelia about single requests. Without a rule it takes
 		// only a policy that lets every account in, so there is one, for its own name.
@@ -302,6 +305,12 @@ import (
 			data: {
 				"settings.json": json.Marshal(#config.settings)
 				"module.json":   json.Marshal(_ownSettings)
+				// Authelia wants the line ends of a mail in them.
+				if #config.mailTexts != _|_ {
+					for name, text in #config.mailTexts {
+						(name): strings.Replace(strings.Replace(text, "\r\n", "\n", -1), "\n", "\r\n", -1)
+					}
+				}
 			}
 		}
 
