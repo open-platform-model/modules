@@ -34,19 +34,46 @@ import (
 		_usersSecretName: #config.secretNames.users
 	}
 
-	// zot's own settings. Everybody in the Secret has the same rights, so that no
-	// name has to stand here. Without `anonymousPolicy` nobody gets in without a login.
+	_write: ["read", "create", "update", if #config.allowDelete {"delete"}]
+
+	// What the users of the Secret can do. zot adds `defaultPolicy` to what a name
+	// has, so with publishers it must hold no more than `read`.
+	_rights: {
+		if #config.publishers == _|_ {
+			defaultPolicy: _write
+		}
+		if #config.publishers != _|_ {
+			policies: [{users: #config.publishers, actions: _write}]
+			defaultPolicy: ["read"]
+		}
+	}
+
+	// zot's own settings. Without `anonymousPolicy` nobody gets in without a login.
+	// For a repository zot takes one pattern alone, the longest that fits, so each
+	// one holds the rights of the users again.
 	_settings: {
 		distSpecVersion: "1.1.1"
 		storage: rootDirectory: "/var/lib/registry"
 		http: {
 			address: "0.0.0.0"
 			port:    "5000"
+			if #config.requestTimeout != _|_ {
+				readTimeout:  #config.requestTimeout
+				writeTimeout: #config.requestTimeout
+			}
 			auth: htpasswd: path: "/run/zot/users/htpasswd"
-			accessControl: repositories: "**": {
-				defaultPolicy: ["read", "create", "update", if #config.allowDelete {"delete"}]
-				if #config.anonymousRead {
-					anonymousPolicy: ["read"]
+			accessControl: repositories: {
+				"**": {
+					_rights
+					if #config.anonymousRead {
+						anonymousPolicy: ["read"]
+					}
+				}
+				if #config.anonymousRepositories != _|_ for pattern in #config.anonymousRepositories {
+					(pattern): {
+						_rights
+						anonymousPolicy: ["read"]
+					}
 				}
 			}
 		}
