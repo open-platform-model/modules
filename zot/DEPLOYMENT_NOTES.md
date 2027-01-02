@@ -72,9 +72,9 @@ pod stay.
 
 ## Back up the volume, and bring it back
 
-Everything lies in plain files that never change once written, but for `cache.db`, and `meta.db` with `webPage: true`. ⚠ **A backup that was
-made while zot ran can hold a torn copy of these two, and then zot does not start.** It makes both anew from the images when they are
-missing. So leave them out of the backup, or delete them in the volume before zot starts on it again.
+The images are plain files. Beside them zot keeps the database `cache.db`, and `meta.db` with `webPage: true`. ⚠ **A backup that was
+made while zot ran can hold a torn copy of these two, and then zot does not start.** Without them it starts, and every image is there.
+Only the stars and the counts of downloads on the page begin anew. So leave both out of the backup, or delete them in the volume before zot starts on it again.
 
 ## Make room
 
