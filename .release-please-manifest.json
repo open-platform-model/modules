@@ -1,7 +1,7 @@
 {
   "apprise": "3.2.0",
   "cert_manager": "2.2.0",
-  "forgejo": "1.0.0",
+  "forgejo": "1.1.0",
   "gotify": "4.0.0",
   "istio_ambient": "2.3.0",
   "k8up": "4.2.0",
@@ -9,8 +9,8 @@
   "metallb": "3.3.0",
   "metric_server": "1.3.0",
   "ntfy": "4.0.0",
-  "rustfs": "1.0.0",
+  "rustfs": "1.1.0",
   "seafile": "3.0.0",
   "web_app": "1.2.0",
-  "zot": "1.0.0"
+  "zot": "1.1.0"
 }
